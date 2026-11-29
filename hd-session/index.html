@@ -12,27 +12,36 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.8 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
 .top{display:flex;justify-content:space-between;align-items:baseline;padding:10px 20px 0;color:var(--muted);font-size:14px;letter-spacing:.08em}
+.top #code{font-size:17px;font-weight:700;color:var(--brown)}
 .top b{color:var(--brown);font-family:"Noto Serif TC","Songti TC",serif;font-size:16px}
-.stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);height:calc(100% - 40px);gap:8px;padding:6px 14px 14px}
-.chartbox{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);height:calc(100% - 40px);gap:8px;padding:6px 14px 14px}
+.chartbox{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;height:100%;aspect-ratio:655/1068;max-width:52vw}
 .chartbox svg.big{width:100%;height:100%;display:block}
-.mini{position:absolute;left:10px;top:10px;width:30%;background:#fbfaf6;border:1px solid var(--line);border-radius:12px;padding:4px;transition:opacity .4s}
+.mini{position:absolute;left:6px;top:6px;width:34%;background:#fbfaf6;border:1px solid var(--line);border-radius:12px;padding:4px;transition:opacity .4s}
 .mini svg{width:100%;height:auto;display:block}
 .mini span{display:block;text-align:center;font-size:13px;color:var(--muted)}
-.cap{position:absolute;right:16px;top:12px;font-size:17px;color:var(--brown);letter-spacing:.06em}
-.text{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 24px;overflow:auto}
+.cap{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:15px;color:var(--brown);letter-spacing:.06em}
+.text{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 26px;overflow:auto}
 .text h2{margin:0;font-size:24px;font-family:"Noto Serif TC","Songti TC",serif;color:var(--brown)}
 .text h3{margin:2px 0 10px;font-size:17px;color:var(--muted);font-weight:500;letter-spacing:.06em}
 .text p{margin:.4em 0}
 .text table{border-collapse:collapse;width:100%;font-size:17px;margin:8px 0}
 .text th,.text td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 .text th{background:#faf6ee}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:#fffdf8;margin:0 0 12px}
+.card .ch{display:flex;gap:12px;align-items:center}
+.card .num{flex:none;min-width:52px;height:52px;padding:0 8px;border-radius:999px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px}
+.card .ct{font-size:24px;font-weight:700;font-family:"Noto Serif TC","Songti TC",serif;color:var(--ink);line-height:1.4}.card .cs{font-size:15px;color:var(--muted)}
+.card .kw{margin:10px 0 4px;display:flex;flex-wrap:wrap;gap:8px}.card .kw span{font-size:16px;background:#f3ecdc;border-radius:999px;padding:2px 12px}
+.card .ly{display:grid;grid-template-columns:5.2em 1fr;gap:10px;border-top:1px dashed var(--line);padding:8px 0;font-size:18px}.card .ly b{color:var(--brown)}.card .ly p{margin:0 0 6px}
+.card .circ{display:inline-block;border:2px solid;border-radius:999px;padding:0 10px;margin:0 6px 4px 0;font-size:16px;font-weight:600}
+.card.small{padding:8px 12px}.card.small .num{min-width:42px;height:42px;font-size:16px}.card.small .ct{font-size:20px}
 .keypt{font-weight:600;background:#fbf4e2;border-left:5px solid var(--gold);padding:8px 12px;border-radius:6px}
 .text h5{margin:14px 0 2px;font-size:19px}
 .empty{color:var(--muted);font-size:18px;display:flex;align-items:center;justify-content:center;height:100%;text-align:center}
 .msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);font-size:22px;color:var(--brown);text-align:center;padding:24px;font-family:"Noto Serif TC","Songti TC",serif}
 .fade{animation:f .5s}@keyframes f{from{opacity:.2}to{opacity:1}}
-@media (orientation:portrait),(max-width:760px){.stage{grid-template-columns:1fr;grid-template-rows:minmax(0,1.3fr) minmax(0,1fr);height:calc(100% - 40px)}}
+@media (orientation:portrait),(max-width:760px){.stage{grid-template-columns:1fr;grid-template-rows:minmax(0,1.2fr) minmax(0,1fr);height:calc(100% - 40px)}.chartbox{height:100%;max-width:none;justify-self:center}}
 </style>
 </head>
 <body>
@@ -179,7 +188,7 @@ const msg=t=>{const m=document.getElementById("msg");m.hidden=false;m.textConten
 const OK=new Set(["P","STRONG","B","EM","UL","OL","LI","TABLE","THEAD","TBODY","TR","TH","TD","DIV","H5","BLOCKQUOTE","CODE","BR","SPAN"]);
 function safe(html){const d=new DOMParser().parseFromString("<div>"+html+"</div>","text/html");
   (function walk(n){[...n.children].forEach(c=>{if(!OK.has(c.tagName)){c.replaceWith(document.createTextNode(c.textContent));return;}
-    [...c.attributes].forEach(a=>{if(a.name!=="class")c.removeAttribute(a.name);});walk(c);});})(d.body.firstChild);
+    [...c.attributes].forEach(a=>{if(a.name==="style"){const ok=a.value.split(";").map(x=>x.trim()).filter(x=>/^(color|background|border-color)\s*:\s*#[0-9a-fA-F]{3,6}$/.test(x)).join(";");if(ok)c.setAttribute("style",ok);else c.removeAttribute("style");}else if(a.name!=="class")c.removeAttribute(a.name);});walk(c);});})(d.body.firstChild);
   return d.body.firstChild.innerHTML;}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let lastText="";
@@ -194,7 +203,8 @@ function apply(j){
   document.getElementById("mini").hidden=orig;
   if(!orig)drawChart(document.getElementById("small"),s.chart,null,null,false);
   document.getElementById("cap").textContent=orig?"這是你的人類圖":"";
-  const t=s.text?`<h2>${esc(s.text.title)}</h2><h3>${esc(s.text.label)}</h3>${safe(s.text.html)}`:`<div class="empty">跟著說明，看看圖上亮起來的地方</div>`;
+  const T=s.text;
+  const t=T?(T.head?safe(T.head):`<h2>${esc(T.title)}</h2>`)+(T.label?`<h3>${esc(T.label)}</h3>`:"")+safe(T.html||""):`<div class="empty">跟著說明，看看圖上亮起來的地方</div>`;
   if(t!==lastText){const box=document.getElementById("text");box.innerHTML=t;box.scrollTop=0;box.classList.remove("fade");void box.offsetWidth;box.classList.add("fade");lastText=t;}
 }
 if(!code)msg("連結少了代號，請跟 Molly 再要一次連結。");
