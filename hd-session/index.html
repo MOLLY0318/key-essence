@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>鑰．本質｜你的人類圖</title>
+<style>
+:root{--bg:#faf7f0;--ink:#2f2a24;--muted:#857a6a;--line:#e4ddcf;--brown:#8a6a3f;--gold:#c9a24a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.8 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+.top{display:flex;justify-content:space-between;align-items:baseline;padding:10px 20px 0;color:var(--muted);font-size:14px;letter-spacing:.08em}
+.top b{color:var(--brown);font-family:"Noto Serif TC","Songti TC",serif;font-size:16px}
+.stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);height:calc(100% - 40px);gap:8px;padding:6px 14px 14px}
+.chartbox{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.chartbox svg.big{width:100%;height:100%;display:block}
+.mini{position:absolute;left:10px;top:10px;width:30%;background:#fbfaf6;border:1px solid var(--line);border-radius:12px;padding:4px;transition:opacity .4s}
+.mini svg{width:100%;height:auto;display:block}
+.mini span{display:block;text-align:center;font-size:13px;color:var(--muted)}
+.cap{position:absolute;right:16px;top:12px;font-size:17px;color:var(--brown);letter-spacing:.06em}
+.text{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 24px;overflow:auto}
+.text h2{margin:0;font-size:24px;font-family:"Noto Serif TC","Songti TC",serif;color:var(--brown)}
+.text h3{margin:2px 0 10px;font-size:17px;color:var(--muted);font-weight:500;letter-spacing:.06em}
+.text p{margin:.4em 0}
+.text table{border-collapse:collapse;width:100%;font-size:17px;margin:8px 0}
+.text th,.text td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.text th{background:#faf6ee}
+.keypt{font-weight:600;background:#fbf4e2;border-left:5px solid var(--gold);padding:8px 12px;border-radius:6px}
+.text h5{margin:14px 0 2px;font-size:19px}
+.empty{color:var(--muted);font-size:18px;display:flex;align-items:center;justify-content:center;height:100%;text-align:center}
+.msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);font-size:22px;color:var(--brown);text-align:center;padding:24px;font-family:"Noto Serif TC","Songti TC",serif}
+.fade{animation:f .5s}@keyframes f{from{opacity:.2}to{opacity:1}}
+@media (orientation:portrait),(max-width:760px){.stage{grid-template-columns:1fr;grid-template-rows:minmax(0,1.3fr) minmax(0,1fr);height:calc(100% - 40px)}}
+</style>
+</head>
+<body>
+<div class="top"><b>鑰．本質</b><span id="code"></span></div>
+<div class="stage" id="stage" hidden>
+  <div class="chartbox"><svg class="big" id="big" viewBox="205 0 655 1068" preserveAspectRatio="xMidYMid meet" role="img" aria-label="你的人類圖"></svg>
+    <div class="mini" id="mini" hidden><svg id="small" viewBox="205 0 655 1068"></svg><span>你的原圖</span></div>
+    <div class="cap" id="cap"></div></div>
+  <div class="text" id="text"></div>
+</div>
+<div class="msg" id="msg">等待會談開始……</div>
+<script>
+const CIR={
+  sense:{label:"集體・抽象（感知）",color:"#d64545"},
+  logic:{label:"集體・邏輯（理解）",color:"#2f6fd6"},
+  indiv:{label:"個體（知曉）",color:"#8e4fc9"},
+  integ:{label:"個體群・整合／回歸中央",color:"#b987e6",dash:true},
+  tribal:{label:"家族（部落）",color:"#2b9a5f"},
+  none:{label:"筆記未歸類",color:"#8a8f98"}
+};
+const GOLD="#c9a24a", MOTOR="#e88a3a";
+/* ── 九大中心 ── */
+const CENTERS={
+  head:{name:"頭頂",pts:[[533,5],[463,135],[603,135]],lab:[533,72]},
+  ajna:{name:"邏輯（概念化）",pts:[[465,165],[603,165],[572,232],[572,268],[535,284],[498,268],[498,232]],lab:[533,208]},
+  throat:{name:"喉嚨",rect:[482,340,105,110],lab:[535,397]},
+  g:{name:"G 中心",pts:[[533,498],[612,566],[533,648],[460,562]],lab:[535,566]},
+  heart:{name:"意志力",pts:[[633,590],[598,666],[716,668]],lab:[620,611]},
+  spleen:{name:"直覺（脾）",pts:[[223,708],[358,789],[223,868]],lab:[258,792]},
+  solar:{name:"情緒",pts:[[841,706],[711,789],[841,868]],lab:[800,792]},
+  sacral:{name:"薦骨",rect:[480,780,108,110],lab:[535,834]},
+  root:{name:"根部",rect:[480,932,108,112],lab:[535,986]}
+};
+/* ── 閘門座標與所屬中心 ── */
+const GP={
+  64:[503,117],61:[532,117],63:[561,117],
+  47:[505,181],24:[535,181],4:[560,181],17:[518,238],11:[551,238],43:[535,263],
+  62:[505,355],23:[537,355],56:[568,355],16:[500,377],35:[572,377],20:[500,415],12:[572,412],31:[500,438],8:[523,438],33:[545,438],45:[572,438],
+  1:[532,512],7:[515,530],13:[550,530],10:[485,563],25:[577,580],15:[515,599],46:[553,600],2:[532,618],
+  21:[648,618],51:[632,637],26:[613,653],40:[668,651],
+  48:[240,738],57:[268,755],44:[300,770],50:[327,788],32:[288,808],28:[263,822],18:[240,837],
+  36:[827,738],22:[797,757],37:[763,773],6:[740,785],49:[775,805],55:[805,822],30:[828,839],
+  5:[508,797],14:[533,797],29:[562,797],34:[500,817],27:[500,852],59:[573,849],42:[508,873],3:[532,873],9:[557,873],
+  53:[505,947],60:[537,947],52:[568,947],54:[500,968],19:[573,968],38:[500,995],39:[572,995],58:[500,1023],41:[572,1023]
+};
+const CG={head:[64,61,63],ajna:[47,24,4,17,43,11],throat:[62,23,56,35,12,16,20,31,8,33,45],g:[1,7,13,10,25,15,2,46],heart:[21,51,26,40],spleen:[48,57,44,50,32,28,18],solar:[37,36,22,6,49,55,30],sacral:[5,14,29,34,27,59,42,3,9],root:[53,60,52,54,38,58,19,39,41]};
+const GCENTER={};Object.entries(CG).forEach(([c,a])=>a.forEach(g=>GCENTER[g]=c));
+const GNAME={1:"創意",2:"自我方向",3:"秩序",4:"公式化",5:"固定節奏",6:"摩擦（親密界線）",7:"自我角色",8:"貢獻",9:"專注",10:"自我行為",11:"想法",12:"謹慎",13:"聆聽者",14:"力量技能",15:"極端",16:"技能",17:"意見",18:"修正",19:"缺乏",20:"當下",21:"獵人",22:"優雅",23:"同化",24:"合理化",25:"自我精神",26:"利己者",27:"滋養",28:"冒險玩家",29:"毅力",30:"感覺",31:"領導",32:"延續",33:"隱私",34:"力量",35:"改變",36:"危機",37:"友誼",38:"戰士",39:"挑釁",40:"獨處",41:"收縮",42:"增益",43:"洞見",44:"警覺",45:"聚集",46:"自我決心",47:"實現",48:"深度",49:"原則",50:"價值",51:"衝擊",52:"靜止",53:"開始",54:"野心",55:"精神",56:"刺激",57:"直覺",58:"活力",59:"性（親密）",60:"限制",61:"內在真理",62:"細節",63:"懷疑",64:"困惑"};
+/* ── 36 條通道：[閘門a, 閘門b, 迴路, 名稱] ── */
+const CH=[
+ [1,8,"indiv","啟發"],[2,14,"indiv","節拍"],[3,60,"indiv","突變"],[4,63,"logic","邏輯"],[5,15,"logic","韻律"],[6,59,"tribal","親密關係"],
+ [7,31,"logic","阿爾法"],[9,52,"logic","專注"],[10,20,"integ","覺醒"],[10,34,"integ","探索"],[10,57,"integ","完美形式"],[11,56,"sense","好奇（說書人）"],
+ [12,22,"indiv","開放"],[13,33,"sense","浪子（見證者）"],[16,48,"logic","波長（才華）"],[17,62,"logic","接受"],[18,58,"logic","評判"],[19,49,"tribal","綜合"],
+ [20,34,"integ","魅力"],[20,57,"indiv","腦波"],[21,45,"tribal","金錢"],[23,43,"indiv","架構（怪傑）"],[24,61,"indiv","意識"],[25,51,"integ","啟動"],
+ [26,44,"tribal","投降"],[27,50,"tribal","保存"],[28,38,"indiv","困頓"],[29,46,"sense","發現"],[30,41,"sense","認可"],[32,54,"tribal","轉化"],
+ [34,57,"integ","力量"],[35,36,"sense","瞬息萬變（創造力）"],[37,40,"tribal","社群"],[39,55,"indiv","情緒"],[42,53,"sense","成熟"],[47,64,"sense","抽象（摘要）"]
+].map(([a,b,cir,name])=>({a,b,cir,name,id:a+"-"+b}));
+/* 通道走法：依 Molly 提供的標準人類圖對照繪製。整合通道（10、20、34、57 之間）共用同一組通道帶，J 是 10 橫線與 20-57 斜帶的交會點 */
+const J=[395,560],T20=[482,428],P57=[288,728],S34=[480,815];
+const PATHS={
+ "1-8":[[532,512],[532,505],[532,452],[523,438]],
+ "7-31":[[515,530],[511,512],[508,452],[500,438]],
+ "13-33":[[550,530],[554,512],[556,452],[545,438]],
+ "10-20":[[485,563],J,T20,[500,415]],
+ "10-34":[[485,563],J,P57,S34,[500,817]],
+ "10-57":[[485,563],J,P57,[268,755]],
+ "20-34":[[500,415],T20,J,P57,S34,[500,817]],
+ "20-57":[[500,415],T20,J,P57,[268,755]],
+ "34-57":[[500,817],S34,P57,[268,755]],
+ "11-56":[[551,238],[552,272],[552,340],[568,355]],
+ "17-62":[[518,238],[517,272],[517,340],[505,355]],
+ "23-43":[[537,355],[537,340],[535,272],[535,263]],
+ "16-48":[[500,377],[482,388],[236,724],[240,738]],
+ "26-44":[[613,653],[598,664],[312,757],[300,770]],
+ "27-50":[[500,852],[482,852],[335,800],[327,788]],
+ "21-45":[[648,618],[645,600],[585,448],[572,438]],
+ "2-14":[[532,618],[536,640],[536,780],[533,797]],
+ "5-15":[[508,797],[512,780],[512,630],[515,599]],
+ "29-46":[[562,797],[555,780],[555,630],[553,600]],
+ "3-60":[[532,873],[536,890],[536,930],[537,947]],
+ "9-52":[[557,873],[560,890],[560,930],[568,947]],
+ "42-53":[[508,873],[510,890],[510,930],[505,947]]
+};
+const CHBY={};CH.forEach(c=>CHBY[c.id]=c);
+const GCH={};CH.forEach(c=>{(GCH[c.a]=GCH[c.a]||[]).push(c);(GCH[c.b]=GCH[c.b]||[]).push(c);});
+/* 會談圖共用：畫一張人類圖。lit＝null 代表「原圖」（他有的全部顯示）；否則只顯示 lit 裡的項目 */
+const CC={head:"#f0d36a",ajna:"#86bd7e",throat:"#c4986a",g:"#f0d36a",heart:"#de6a5f",spleen:"#c4986a",solar:"#c4986a",sacral:"#de6a5f",root:"#c4986a"};
+const RED="#c0392b",BLK="#2b2b2b";  // GOLD 沿用 template.html 的
+function splitPath(pts){let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seg.push(d);L+=d;}
+  let half=L/2,i=0;while(i<seg.length-1&&half>seg[i]){half-=seg[i];i++;}
+  const t=half/seg[i],m=[pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t];
+  return [[...pts.slice(0,i+1),m],[m,...pts.slice(i+1)]];}
+const pstr=a=>a.map(p=>p.join(",")).join(" ");
+function gateAct(chart,g){const p=chart.p.includes(g),d=chart.d.includes(g);return p&&d?"both":p?"p":d?"d":"";}
+/* 亮燈規則：亮閘門＝閘門＋它那半條線；亮通道＝兩顆閘門＋整條；亮中心＝有定義上色、空白畫金色虛框 */
+function shown(chart,lit){
+  if(!lit)return{g:new Set(chart.gates),z:new Set(chart.defined)};
+  const g=new Set(lit.g);lit.c.forEach(id=>{const [a,b]=id.split("-").map(Number);g.add(a);g.add(b);});
+  return{g,z:new Set(lit.z)};
+}
+/* ghost＝主持人畫面用：他有、但還沒亮的，用淡色顯示 */
+function drawChart(svg,chart,lit,onPick,ghost){
+  const NS="http://www.w3.org/2000/svg";svg.innerHTML="";
+  const el=(n,a={},p=svg,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e;};
+  const S=shown(chart,lit);
+  const gBase=el("g"),gHalf=el("g"),gCtr=el("g"),gGate=el("g");
+  svg.insertBefore(gCtr,gBase);
+  Object.entries(CENTERS).forEach(([k,c])=>{
+    const def=chart.defined.includes(k),on=S.z.has(k);
+    const fill=on&&def?CC[k]:"#fbfaf6",stroke=on&&!def?GOLD:on?"#8a7a5c":"#d6cfbf";
+    const a={fill,stroke,"stroke-width":on&&!def?4:1.6};if(on&&!def)a["stroke-dasharray"]="9 6";
+    if(ghost&&def&&!on){a.fill=CC[k];a["fill-opacity"]=.28;}
+    const e=c.rect?el("rect",{x:c.rect[0],y:c.rect[1],width:c.rect[2],height:c.rect[3],rx:8,...a},gCtr):el("polygon",{points:pstr(c.pts),...a},gCtr);
+    if(onPick){e.style.cursor="pointer";e.addEventListener("click",()=>onPick("z",k));}
+  });
+  CH.forEach(c=>{
+    const pts=PATHS[c.id]||[GP[c.a],GP[c.b]];const halves=splitPath(pts);
+    el("polyline",{points:pstr(pts),fill:"none",stroke:"#ece7dc","stroke-width":9,"stroke-linecap":"round"},gBase);
+    [[c.a,halves[0]],[c.b,halves[1]]].forEach(([g,h])=>{
+      const act=gateAct(chart,g);if(!act)return;const on=S.g.has(g);if(!on&&!ghost)return;
+      const col=act==="d"?RED:BLK,op=on?1:.2;
+      el("polyline",{points:pstr(h),fill:"none",stroke:col,"stroke-width":7,"stroke-linecap":"round","stroke-opacity":op},gHalf);
+      if(act==="both")el("polyline",{points:pstr(h),fill:"none",stroke:RED,"stroke-width":7,"stroke-dasharray":"8 8","stroke-opacity":op},gHalf);
+    });
+    if(onPick){const hit=el("polyline",{points:pstr(pts),fill:"none",stroke:"transparent","stroke-width":16},gHalf);hit.style.cursor="pointer";
+      if(chart.channels.includes(c.id))hit.addEventListener("click",()=>onPick("c",c.id));}
+  });
+  Object.entries(GP).forEach(([g,[x,y]])=>{
+    g=+g;const act=gateAct(chart,g),on=S.g.has(g)&&act;
+    const gr=el("g",{},gGate);const gh=ghost&&act&&!on,col=act==="d"?RED:BLK;
+    const fill=!on?"#fff":col;
+    el("circle",{cx:x,cy:y,r:on?12:gh?11:10,fill,stroke:on?(act==="both"?RED:fill):gh?col:"#d6cfbf","stroke-width":on&&act==="both"?3.5:gh?2:1.2,"stroke-dasharray":gh?"3 2":"none"},gr);
+    el("text",{x,y:y+.5,"text-anchor":"middle","dominant-baseline":"central","font-size":on?12:10.5,"font-weight":on||gh?700:400,fill:on?"#fff":gh?col:"#b9b2a3"},gr,g);
+    if(onPick&&act){gr.style.cursor="pointer";gr.addEventListener("click",()=>onPick("g",g));}
+  });
+}
+
+const RELAY="https://script.google.com/macros/s/AKfycbxdkIqR8MKfQsFl7tI8tgMjTr4O36AQLspuVyS_Gl8a9Hm1lNy8zFC_w9Y4vR0GcI0X/exec";
+const code=(new URLSearchParams(location.search).get("c")||"").trim();
+const KEY="hds:"+code;let cur=null;
+document.getElementById("code").textContent=code?"代號 "+code:"";
+const msg=t=>{const m=document.getElementById("msg");m.hidden=false;m.textContent=t;document.getElementById("stage").hidden=true;};
+/* 只留安全的標籤（內容是 Molly 送來的說明文字） */
+const OK=new Set(["P","STRONG","B","EM","UL","OL","LI","TABLE","THEAD","TBODY","TR","TH","TD","DIV","H5","BLOCKQUOTE","CODE","BR","SPAN"]);
+function safe(html){const d=new DOMParser().parseFromString("<div>"+html+"</div>","text/html");
+  (function walk(n){[...n.children].forEach(c=>{if(!OK.has(c.tagName)){c.replaceWith(document.createTextNode(c.textContent));return;}
+    [...c.attributes].forEach(a=>{if(a.name!=="class")c.removeAttribute(a.name);});walk(c);});})(d.body.firstChild);
+  return d.body.firstChild.innerHTML;}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let lastText="";
+function apply(j){
+  let s;try{s=typeof j==="string"?JSON.parse(j):j;}catch(e){return;}
+  if(!s||s.code!==code)return;
+  if(cur&&s.t<=cur.t)return;cur=s;
+  if(s.phase==="end"){msg("這次的會談已經結束了，謝謝你。");return;}
+  document.getElementById("msg").hidden=true;document.getElementById("stage").hidden=false;
+  const orig=s.phase==="orig";
+  drawChart(document.getElementById("big"),s.chart,orig?null:s.lit,null,false);
+  document.getElementById("mini").hidden=orig;
+  if(!orig)drawChart(document.getElementById("small"),s.chart,null,null,false);
+  document.getElementById("cap").textContent=orig?"這是你的人類圖":"";
+  const t=s.text?`<h2>${esc(s.text.title)}</h2><h3>${esc(s.text.label)}</h3>${safe(s.text.html)}`:`<div class="empty">跟著說明，看看圖上亮起來的地方</div>`;
+  if(t!==lastText){const box=document.getElementById("text");box.innerHTML=t;box.scrollTop=0;box.classList.remove("fade");void box.offsetWidth;box.classList.add("fade");lastText=t;}
+}
+if(!code)msg("連結少了代號，請跟 Molly 再要一次連結。");
+else{
+  try{apply(localStorage.getItem(KEY));}catch(e){}
+  try{const bc=new BroadcastChannel(KEY);bc.onmessage=e=>apply(e.data);}catch(e){}
+  addEventListener("storage",e=>{if(e.key===KEY)apply(e.newValue);});
+  if(RELAY){
+    let fails=0;
+    const poll=()=>fetch(RELAY+"?code="+encodeURIComponent(code)+"&_="+Date.now()).then(r=>r.json()).then(r=>{fails=0;if(r.s)apply(r.s);else if(r.gone)msg("這次的會談已經結束了，謝謝你。");})
+      .catch(()=>{if(++fails>5&&!cur)msg("連不上網路，請檢查 Wi-Fi……");}).finally(()=>setTimeout(poll,1500));
+    poll();
+  }
+}
+</script>
+</body>
+</html>
