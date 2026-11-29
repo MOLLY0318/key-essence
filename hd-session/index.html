@@ -185,7 +185,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 let lastText="";
 function apply(j){
   let s;try{s=typeof j==="string"?JSON.parse(j):j;}catch(e){return;}
-  if(!s||s.code!==code)return;
+  if(!s||s.code!==code||!s.chart)return;  // 不完整的資料不理（避免畫面當掉）
   if(cur&&s.t<=cur.t)return;cur=s;
   if(s.phase==="end"){msg("這次的會談已經結束了，謝謝你。");return;}
   document.getElementById("msg").hidden=true;document.getElementById("stage").hidden=false;
