@@ -52,7 +52,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.8 -apple-system,
 .empty{color:var(--muted);font-size:18px;display:flex;align-items:center;justify-content:center;height:100%;text-align:center}
 .msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);font-size:22px;color:var(--brown);text-align:center;padding:24px;font-family:"Noto Serif TC","Songti TC",serif}
 .fade{animation:f .5s}@keyframes f{from{opacity:.2}to{opacity:1}}
-@media (orientation:portrait),(max-width:760px){.plcol{display:none!important}.stage{flex-direction:column}.chartbox{height:56%;max-width:none;align-self:center}.text{flex:1}}
+@media (orientation:portrait),(max-width:760px){.stage{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:56% minmax(0,1fr);gap:8px}
+  #plD{grid-column:1;grid-row:1;width:104px;font-size:12.5px}.chartbox{grid-column:2;grid-row:1;height:100%;max-width:none;align-self:center;justify-self:center;width:auto;max-width:100%}#plP{grid-column:3;grid-row:1;width:104px;font-size:12.5px}.text{grid-column:1/4;grid-row:2}}
+/* 直式 iPad 也顯示兩旁行星（2026-11-30 Molly）；只有手機那麼窄才收起來 */
+@media (max-width:520px){.plcol{display:none!important}.stage{grid-template-columns:minmax(0,1fr)}.chartbox{grid-column:1}.text{grid-column:1}}
 </style>
 </head>
 <body>
