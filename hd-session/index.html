@@ -217,7 +217,7 @@ function apply(j){
   if(!orig)drawChart(document.getElementById("small"),s.chart,null,null,false);
   document.getElementById("cap").textContent=orig?"這是你的人類圖":"";
   const fx=s.chart.facts||[];document.getElementById("facts").innerHTML=fx.map(([k,v])=>`<span><b>${esc(k)}</b>${esc(v)}</span>`).join("");
-  const pm=s.mode==="planet",sel=new Set(s.planet||[]);
+  const pm=s.mode!=="chart",sel=new Set(s.mode==="planet"?(s.planet||[]):[]);/* 九中心、13 行星都顯示兩排行星（2026-11-30 Molly） */
   ["D","P"].forEach((x,i)=>{const el=document.getElementById("pl"+x);el.hidden=!pm;if(!pm)return;el.className="plcol "+(i?"p":"d");
     el.innerHTML=`<div class="h">${i?"人格（黑）":"設計（紅）"}</div>`+(s.chart.pl||[]).map(([k,sym,zh,d,p])=>`<div class="r${sel.has(k)?" on":""}"><span>${sym} ${zh}</span><span>${i?p:d}</span></div>`).join("");});
   const T=s.text;
