@@ -56,6 +56,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.8 -apple-system,
   #plD{grid-column:1;grid-row:1;width:104px;font-size:12.5px}.chartbox{grid-column:2;grid-row:1;height:100%;max-width:none;align-self:center;justify-self:center;width:auto;max-width:100%}#plP{grid-column:3;grid-row:1;width:104px;font-size:12.5px}.text{grid-column:1/4;grid-row:2}}
 /* 直式 iPad 也顯示兩旁行星（2026-11-30 Molly）；只有手機那麼窄才收起來 */
 @media (max-width:520px){.plcol{display:none!important}.stage{grid-template-columns:minmax(0,1fr)}.chartbox{grid-column:1}.text{grid-column:1}}
+.lcgo{border:1.5px solid;border-radius:14px;background:#fff;padding:2px 10px;font:inherit;font-weight:700;pointer-events:none}
+/* 四箭頭個案框（2026-12-08） */
+.ac4{border:2px solid var(--d);border-radius:12px;overflow:hidden;margin:4px 0 10px}
+.ac4-digest{--d:#7a1622;--m:#b8323f;--p:#fbeeec}.ac4-env{--d:#6b3a12;--m:#b3651f;--p:#fbf1e6}.ac4-view{--d:#1d3a52;--m:#3c6e8f;--p:#eef4f8}.ac4-motive{--d:#1f2328;--m:#4a4f57;--p:#f2f2f3}
+.ac4 .ch{background:var(--d);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:6px 14px}
+.ac4 .nm{font-family:"Noto Serif TC","Songti TC",serif;font-size:1.3em;font-weight:700;margin-right:8px}
+.ac4 .pos{font-size:.7em;border:1px solid rgba(255,255,255,.6);border-radius:4px;padding:0 6px;margin-right:8px}.ac4 .ask{font-size:.85em}
+.ac4 .dir{font-size:1.8em;font-weight:700;line-height:1}
+.ac4 .ct{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px 2px}
+.ac4 .pill{background:var(--p);border:1.5px solid var(--m);border-radius:18px;padding:2px 12px;font-weight:700;color:var(--d)}
+.ac4 .pill .k{font-size:.75em;margin-right:5px;color:var(--m)}.ac4 .pill span:not(.k){font-weight:400;font-size:.7em;margin-left:5px;color:#777}
+.ac4 .atxt{padding:2px 14px 8px}.ac4 .atxt p{margin:4px 0}
+.ac4 .aside4{background:var(--p);border-left:4px solid var(--m);padding:3px 10px;border-radius:0 4px 4px 0}
 </style>
 </head>
 <body>
@@ -193,6 +206,17 @@ function drawChart(svg,chart,lit,onPick,ghost){
     el("text",{x,y:y+.5,"text-anchor":"middle","dominant-baseline":"central","font-size":on?12:10.5,"font-weight":on||gh?700:400,fill:on?"#fff":gh?col:"#b9b2a3"},gr,g);
     if(onPick&&act){gr.style.cursor="pointer";gr.addEventListener("click",()=>onPick("g",g));}
   });
+  // 四箭頭（只畫在主持人的大圖）：照一般人類圖命盤的畫法，緊貼頭頂中心兩側；紅＝設計（左），黑＝個性（右）；字放外側
+  if(ghost&&chart.arrows){const gA=el("g",{"font-family":"inherit"});
+    const POS={lt:[428,52],lb:[428,108],rt:[638,52],rb:[638,108]};
+    chart.arrows.forEach(a=>{const[cx,cy]=POS[a.pos];const col=a.side==="d"?RED:BLK,s=a.left?-1:1;
+      const P=(dx,dy)=>[cx+s*dx,cy+dy];
+      el("polygon",{points:pstr([P(20,0),P(4,-13),P(4,-4.5),P(-20,-4.5),P(-20,4.5),P(4,4.5),P(4,13)]),fill:col,stroke:col,"stroke-width":2.5,"stroke-linejoin":"round"},gA);
+      const out=a.side==="d"?-1:1,tx=cx+out*32,anc=out<0?"end":"start";
+      el("text",{x:tx,y:cy-5,"text-anchor":anc,"font-size":17,"font-weight":700,fill:col},gA,a.name);
+      el("text",{x:tx,y:cy+15,"text-anchor":anc,"font-size":15,fill:col,"fill-opacity":.85},gA,`色${a.c} ${a.cn}・調${a.t} ${a.tn}`);
+      if(onPick&&a.key){const hit=el("rect",{x:Math.min(cx-24,tx-(out<0?175:0)),y:cy-24,width:235,height:46,fill:"transparent"},gA);hit.style.cursor="pointer";hit.addEventListener("click",()=>onPick("a",a.key));}
+    });}
 }
 
 const RELAY="https://script.google.com/macros/s/AKfycbxdkIqR8MKfQsFl7tI8tgMjTr4O36AQLspuVyS_Gl8a9Hm1lNy8zFC_w9Y4vR0GcI0X/exec";
