@@ -246,7 +246,7 @@ function apply(j){
   const fx=s.chart.facts||[];document.getElementById("facts").innerHTML=fx.map(([k,v])=>`<span><b>${esc(k)}</b>${esc(v)}</span>`).join("");
   /* 亮著的閘門落在哪顆行星，那一格也跟著亮（2026-11-30 Molly） */
   function plLit(s,v){const g=parseInt(v,10);if(!g||s.phase==="orig"||!s.lit)return false;return (s.lit.g||[]).includes(g)||(s.lit.c||[]).some(c=>c.split("-").map(Number).includes(g));}
-  const pm=s.mode!=="chart",sel=new Set(s.mode==="planet"?(s.planet||[]):[]);/* 九中心、13 行星都顯示兩排行星（2026-11-30 Molly） */
+  const pm=s.mode!=="chart",sel=new Set(s.plKeys||(s.mode==="planet"?(s.planet||[]):[]));/* 2026-12-11：主持人那邊算好亮著的行星卡 *//* 九中心、13 行星都顯示兩排行星（2026-11-30 Molly） */
   ["D","P"].forEach((x,i)=>{const el=document.getElementById("pl"+x);el.hidden=!pm;if(!pm)return;el.className="plcol "+(i?"p":"d");
     el.innerHTML=`<div class="h">${i?"人格（黑）":"設計（紅）"}</div>`+(s.chart.pl||[]).map(([k,sym,zh,d,p])=>`<div class="r${(sel.size?sel.has(k):plLit(s,i?p:d))?" on":""}"><span>${sym} ${zh}</span><span>${i?p:d}</span></div>`).join("");});
   const T=s.text;
