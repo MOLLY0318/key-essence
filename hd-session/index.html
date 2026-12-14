@@ -378,7 +378,8 @@ function apply(j){
   let s;try{s=typeof j==="string"?JSON.parse(j):j;}catch(e){return;}
   if(!s||s.code!==code||!s.chart)return;  // 不完整的資料不理（避免畫面當掉）
   if(cur&&s.t<=cur.t)return;cur=s;
-  if(s.phase==="end"){msg("這次的會談已經結束了，謝謝你。");return;}
+  {const w=document.getElementById("code"),nm=String(s.who||"").slice(0,20);w.textContent=nm?nm+"的人類圖・代號 "+code:"代號 "+code;}/* 2026-12-14 Molly：稱呼只在連線時由主持人送來，網頁本身不存名字 */
+  if(s.phase==="end"){document.getElementById("code").textContent="代號 "+code;msg("這次的會談已經結束了，謝謝你。");return;}
   document.getElementById("msg").hidden=true;
   const nb=document.getElementById("numbox");
   if(s.sys==="num"){/* 生命靈數：不顯示人類圖，整頁放 Molly 送來的那一節 */
