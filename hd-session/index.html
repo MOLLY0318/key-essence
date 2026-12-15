@@ -366,6 +366,84 @@ const NUMCSS=`:host{--bg:#F9F4EB;--card:#FFFDF8;--sand:#E8DED1;--ink:#18252B;--t
 :host .key{background:var(--champ);color:var(--ink)}
 .in{max-width:1000px;margin:0 auto}.numwait{display:flex;align-items:center;justify-content:center;height:70vh;font-family:"Noto Serif TC","Songti TC",serif;font-size:24px;color:#A8895F}
 .fade{animation:f .5s}@keyframes f{from{opacity:.2}to{opacity:1}}`;
+/* 紫微分頁（2026-12-15）：十二宮格子＋白話 */
+const ZWCSS=`:host{--ink:#18252B;--text:#26343A;--muted:#7E8D91;--brass:#A8895F;--sand:#E8DED1;--card:#FFFDF8;--on:#fbf1d8}
+:host *{box-sizing:border-box}
+:host .zw{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;color:#2f2418}
+:host .board{flex:1 1 560px;max-width:720px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(120px,auto));gap:6px;font-family:"PingFang TC","Noto Sans TC",sans-serif;line-height:1.4}
+:host .p{background:#fffdf8;border:1.5px solid #d8cbb3;border-radius:10px;padding:7px;display:flex;flex-direction:column;gap:4px;min-width:0;transition:.15s}
+:host .p.on{border-color:#7a5a2e;box-shadow:0 0 0 3px #e9d9b8;background:#fff8e6}
+:host .p.r1{grid-row:1}
+:host .p.r2{grid-row:2}
+:host .p.r3{grid-row:3}
+:host .p.r4{grid-row:4}
+:host .p.c1{grid-column:1}
+:host .p.c2{grid-column:2}
+:host .p.c3{grid-column:3}
+:host .p.c4{grid-column:4}
+:host .ph{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+:host .pn{font-size:16px;font-weight:bold}
+:host .pb{font-size:12px;color:#9b8b73;margin-left:auto}
+:host .pk{font-size:11.5px;color:#8a7a63}
+:host .chips{display:flex;flex-wrap:wrap;gap:3px}
+:host .c{font-size:12.5px;padding:1px 6px;border-radius:6px;border:1px solid;white-space:nowrap}
+:host .main{background:#3f5a4a;color:#fff;border-color:#3f5a4a;font-size:14px;padding:2px 7px}
+:host .main small{margin-left:2px;padding:0 3px;border-radius:4px;background:rgba(255,255,255,.18)}
+:host .good{background:#e8f1e4;border-color:#9cbf91;color:#365a2c}
+:host .bad{background:#f6e3de;border-color:#d39a8c;color:#7a3324}
+:host .lu{background:#fbf0d2;border-color:#d9b862;color:#6b5414}
+:host .hua{border-radius:50%;width:20px;height:20px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;margin-left:3px;border:none;color:#fff;vertical-align:middle}
+:host .h祿{background:#c99a1d}
+:host .h權{background:#b5482f}
+:host .h科{background:#3a73a8}
+:host .h忌{background:#555}
+:host .rel{font-size:12px;background:#efe3f3;border:1px dashed #a77fb8;color:#5d3a70;border-radius:6px;padding:1px 6px;align-self:flex-start}
+:host .c.sm{font-size:11px;padding:0 4px;border-radius:5px;border:1px dashed;background:#fbfaf7}
+:host .c.sj{color:#3f6b38;border-color:#8fbf86;background:#f1f8ee}
+:host .c.sx{color:#9a3a26;border-color:#d99a8a;background:#fcf0ec}
+:host .c.sz{color:#6b604f;border-color:#c4b9a6}
+:host .msb{display:inline-flex;align-items:center;justify-content:center;height:16px;padding:0 5px;margin-left:3px;border-radius:8px;border:1.5px solid #5b4527;background:#fff8e6;color:#5b4527;font-size:10.5px;font-weight:bold;vertical-align:middle}
+:host .bsq{display:inline-block;padding:0 5px;border:1.5px solid #5b4527;border-radius:3px;background:#fff8e6;color:#5b4527;font-size:10.5px;font-weight:bold}
+:host .yr{margin-top:3px;padding-top:3px;border-top:1px dashed #b9a2c6}
+:host .ylab{display:inline-block;font-size:12.5px;font-weight:bold;background:#7d4f93;color:#fff;border-radius:6px;padding:0 7px;margin-bottom:3px}
+:host .c.yc{font-size:11.5px;padding:0 5px;border-radius:5px;border:1.5px solid #9c7bb0;background:#f7f1fa;color:#5d3a70}
+:host .c.yc b{color:#fff;border-radius:8px;padding:0 5px;white-space:nowrap;margin-left:2px;font-weight:normal}
+:host .dmode .ylab{background:#3f7a4f}
+:host .dmode .c.yc{border-color:#7fa98a;background:#f1f7f2;color:#2f5c3b}
+:host .ymode2 .ylab{background:#2f6a9a}
+:host .ymode2 .c.yc{border-color:#8db3d6;background:#eef5fb;color:#234e75}
+:host .ymode2 .center .cm{color:#2f6a9a}
+:host .dmode .center .cm{color:#3f7a4f}
+:host .center{grid-column:2/4;grid-row:2/4;background:#F9F4EB;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:14px;padding:10px}
+:host .center .ttl{font-family:"Noto Serif TC","Songti TC",serif;color:var(--ink);font-size:22px;font-weight:700;margin-bottom:4px}
+:host .center .cm{color:#7d4f93;font-weight:700;margin-bottom:2px}
+:host .dmode .center .cm{color:#3f7a4f}
+:host .zt{flex:1 1 380px;min-width:0;font-size:17px;line-height:1.85;color:var(--text)}
+:host .zt h2{font-family:"Noto Serif TC","Songti TC",serif;color:var(--ink);margin:0 0 8px;font-size:25px}
+:host .zt h3{font-family:"Noto Serif TC","Songti TC",serif;color:var(--brass);margin:12px 0 4px;font-size:19px}
+:host .zt p{margin:6px 0}
+:host .zt div{margin:3px 0}
+:host .zt .one{background:var(--on);border-left:4px solid var(--brass);padding:6px 12px;border-radius:0 8px 8px 0}
+:host .zt .yi{background:var(--card);border:1px solid var(--sand);border-radius:10px;padding:8px 12px;margin:8px 0}
+:host .zt b{color:var(--ink)}
+:host .zt table.y12{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6}
+:host .zt table.y12 th,:host .zt table.y12 td{border:1px solid var(--sand);padding:6px 8px;vertical-align:top;text-align:left}
+:host .zt table.y12 th{background:#f4efe4}
+:host .zt table.y12 td.k{white-space:nowrap;font-weight:700;color:#5d3a70}
+:host .zt .sub{color:var(--muted);margin:-4px 0 8px}
+:host .zt table.ct{border-collapse:collapse;width:100%;font-size:16px;line-height:1.7}
+:host .zt table.ct td{border-bottom:1px solid var(--sand);padding:6px 8px;vertical-align:top}
+:host .zt table.ct td.k{width:7.5em;color:#7a6a52;white-space:nowrap}
+:host .zt table.ct tr.hi td{background:var(--on)}
+:host .zt table.ct table{border-collapse:collapse;width:100%;font-size:14.5px}
+:host .zt table.ct table td,:host .zt table.ct table th{border:1px solid var(--sand);padding:4px 6px;text-align:left}
+:host .zt .h3{font-weight:700;color:var(--brass)}
+:host .c[data-k],:host .p [data-k]{cursor:pointer}
+:host .center .hl4{display:flex;flex-direction:column;align-items:flex-start;width:max-content;margin-left:auto;margin-right:auto;gap:5px;margin-top:10px;padding-top:8px;border-top:1px dashed #d8cbb3;color:#2f2418;font-size:14px}
+:host .center .hl4 .hua{margin:0 3px 0 0}
+@media (min-width:900px){.zw{flex-wrap:nowrap}.board{flex:0 0 64%;max-width:none;zoom:.82}.zt{flex:1 1 0}}/* iPad 橫放：命盤一整張放得下，不用捲 */
+.in{max-width:1200px;margin:0 auto}.numwait{display:flex;align-items:center;justify-content:center;height:70vh;font-family:"Noto Serif TC","Songti TC",serif;font-size:24px;color:#A8895F}
+.fade{animation:f .5s}@keyframes f{from{opacity:.2}to{opacity:1}}`;
 let numRoot=null;
 const OK=new Set(["H2","H3","H4","SMALL","I","HR","P","STRONG","B","EM","UL","OL","LI","TABLE","THEAD","TBODY","TR","TH","TD","DIV","H5","BLOCKQUOTE","CODE","BR","SPAN"]);
 function safe(html){const d=new DOMParser().parseFromString("<div>"+html+"</div>","text/html");
@@ -378,15 +456,16 @@ function apply(j){
   let s;try{s=typeof j==="string"?JSON.parse(j):j;}catch(e){return;}
   if(!s||s.code!==code||!s.chart)return;  // 不完整的資料不理（避免畫面當掉）
   if(cur&&s.t<=cur.t)return;cur=s;
-  {const w=document.getElementById("code"),nm=String(s.who||"").slice(0,20);w.textContent=nm?nm+"的人類圖・代號 "+code:"代號 "+code;}/* 2026-12-14 Molly：稱呼只在連線時由主持人送來，網頁本身不存名字 */
+  {const w=document.getElementById("code"),nm=String(s.who||"").slice(0,20);w.textContent=nm?nm+"的"+(s.sys==="zw"?"紫微命盤":s.sys==="num"?"生命靈數":"人類圖")+"・代號 "+code:"代號 "+code;}/* 2026-12-14 Molly：稱呼只在連線時由主持人送來，網頁本身不存名字 */
   if(s.phase==="end"){document.getElementById("code").textContent="代號 "+code;msg("這次的會談已經結束了，謝謝你。");return;}
   document.getElementById("msg").hidden=true;
   const nb=document.getElementById("numbox");
-  if(s.sys==="num"){/* 生命靈數：不顯示人類圖，整頁放 Molly 送來的那一節 */
+  if(s.sys==="num"||s.sys==="zw"){/* 生命靈數／紫微：不顯示人類圖，整頁放 Molly 送來的那一節 */
     document.getElementById("stage").hidden=true;nb.hidden=false;document.getElementById("facts").innerHTML="";
-    const h=s.num&&s.num.html?safe(s.num.html):`<div class="numwait">接下來，看看你的生命靈數</div>`;
+    const zw=s.sys==="zw",x=zw?s.zw:s.num;
+    const h=(zw?"zw:":"num:")+(x&&x.html?safe(x.html):`<div class="numwait">接下來，看看你的${zw?"紫微命盤":"生命靈數"}</div>`);
     if(h!==lastText){if(!numRoot)numRoot=document.getElementById("numin").attachShadow({mode:"open"});
-      numRoot.innerHTML=`<style>${NUMCSS}</style><div class="in fade">${h}</div>`;nb.scrollTop=0;lastText=h;}
+      numRoot.innerHTML=`<style>${zw?ZWCSS:NUMCSS}</style><div class="in fade">${h.slice(h.indexOf(":")+1)}</div>`;nb.scrollTop=0;lastText=h;}
     return;}
   if(!nb.hidden){nb.hidden=true;lastText="";}
   document.getElementById("stage").hidden=false;
