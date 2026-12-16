@@ -71,6 +71,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.8 -apple-system,
 .ac4 .aside4{background:var(--p);border-left:4px solid var(--m);padding:3px 10px;border-radius:0 4px 4px 0}
 /* 生命靈數分頁（2026-12-14 Molly）：Molly 切到生命靈數、按一節，這裡就整頁換成那一節 */
 #numbox{position:absolute;inset:40px 0 0;overflow:auto;padding:10px 20px 30px;font-size:19px;line-height:1.85;color:#26343A;background:#F9F4EB}
+.aniimg{display:block;width:100%;max-width:380px;margin:8px auto 14px;border-radius:16px}
 </style>
 </head>
 <body>
@@ -482,7 +483,7 @@ function apply(j){
     el.innerHTML=`<div class="h">${i?"人格（黑）":"設計（紅）"}</div>`+(s.chart.pl||[]).map(([k,sym,zh,d,p])=>`<div class="r${(sel.size?sel.has(k):plLit(s,i?p:d))?" on":""}"><span>${sym} ${zh}</span><span>${i?p:d}</span></div>`).join("");});
   const T=s.text;
   const t=T?(T.head?safe(T.head):(String(T.html||"").includes('class="pair"')?"":`<h2>${esc(T.title)}</h2>`))+(T.label?`<h3>${esc(T.label)}</h3>`:"")+safe(T.html||""):`<div class="empty">跟著說明，看看圖上亮起來的地方</div>`;
-  if(t!==lastText){const box=document.getElementById("text");box.innerHTML=t;box.scrollTop=0;box.classList.remove("fade");void box.offsetWidth;box.classList.add("fade");lastText=t;}
+  if(t!==lastText){const box=document.getElementById("text");box.innerHTML=t;box.querySelectorAll("span.ani").forEach(x=>{const m=/\bani(\d\d)\b/.exec(x.className);if(!m)return;const im=new Image();im.src="animals/"+m[1]+".jpg";im.alt="";im.className="aniimg";x.replaceWith(im);});box.scrollTop=0;box.classList.remove("fade");void box.offsetWidth;box.classList.add("fade");lastText=t;}
 }
 if(!code)msg("連結少了代號，請跟 Molly 再要一次連結。");
 else{
