@@ -1,23 +1,8 @@
 // 官網可預約時段：由 100_Todo/projects/預約行事曆/build-public-slots.cjs 產生，不要手改
 window.KE_SLOTS = {
- "updated": "2026-12-17 09:15",
+ "updated": "2026-12-18 13:34",
  "leadHours": 24,
  "days": [
-  {
-   "date": "2026-12-17",
-   "online": {
-    "one": [
-     "20:00"
-    ],
-    "two": [
-     "20:00"
-    ],
-    "three": [
-     "20:00"
-    ]
-   },
-   "studio": {}
-  },
   {
    "date": "2026-12-18",
    "online": {
@@ -590,9 +575,6 @@ window.KE_SLOTS = {
   }
  ],
  "openModes": {
-  "2026-12-17": [
-   "online"
-  ],
   "2026-12-18": [
    "online",
    "studio"
