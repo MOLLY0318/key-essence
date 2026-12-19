@@ -577,7 +577,7 @@ function holoDraw(H){
     const col=lit?"#fff":("IJKLMNO".includes(key)?INK:MU);
     o+=`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family="DM Serif Display,serif" font-style="italic" font-size="${fs+4}" fill="${col}">${n(H.d[key])}</text>`;
     const tg=tags[key];
-    if(tg){const ty=cy===472?cy+54:cy===378?cy-38:cy-(big?58:46);o+=`<text x="${cx}" y="${ty}" text-anchor="middle" font-size="20" font-weight="700" fill="${isR?INK:BR}">${esc(String(tg).slice(0,8))}</text>`;}
+    if(tg){let ty=cy===472?cy+54:cy===378?cy-38:cy-(big?58:46),tx=cx,an="middle";if(cy===52){tx=cx+40;ty=cy+7;an="start";}if(cy===112)ty=cy+48;o+=`<text x="${tx}" y="${ty}" text-anchor="${an}" font-size="20" font-weight="700" fill="${isR?INK:BR}">${esc(String(tg).slice(0,8))}</text>`;}
   }
   (H.birth||[]).slice(0,4).forEach((b,i)=>{const cx=[170,250,350,430][i];o+=`<text x="${cx}" y="592" text-anchor="middle" font-family="DM Serif Display,serif" font-style="italic" font-size="26" fill="${INK}">${n(b).padStart(2,"0")}</text>`;});
   o+=`<text x="170" y="622" text-anchor="middle" font-size="15" fill="${MU}">日</text><text x="250" y="622" text-anchor="middle" font-size="15" fill="${MU}">月</text><text x="390" y="622" text-anchor="middle" font-size="15" fill="${MU}">年</text>`;
