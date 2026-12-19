@@ -94,10 +94,10 @@ src="https://www.facebook.com/tr?id=1137955562091197&ev=PageView&noscript=1"
   <p class="lede">「鑰．本質」陪你找回通往自己內在的鑰匙，看見自己的本質</p>
 </header>
 
-<!-- ===== 近期活動公告列：跟 activities.html 的「近期行程」一起更新；沒有活動時整段刪掉 ===== -->
+<!-- ===== 近期活動公告列：跟 activities.html 的「近期行程」一起更新。每項 data-end 填最後一天，過了那天會自動藏起來；全部過期整條就不顯示 ===== -->
 <a class="home-notice" href="activities.html">
   <span class="hn-label">近期活動</span>
-  <span class="hn-text"><span>11/21–22 公館禮客見面會</span><span class="hn-dot">・</span><span>11/29 詠嘆樂活特約</span><span class="hn-dot">・</span><span>12/20 身心手技按摩特約</span></span>
+  <span class="hn-text"><span data-end="2026-11-22">11/21–22 公館禮客見面會</span><span class="hn-dot">・</span><span data-end="2026-11-29">11/29 詠嘆樂活特約</span><span class="hn-dot">・</span><span data-end="2026-12-20">12/20 身心手技按摩特約</span></span>
   <span class="hn-go">看詳情 →</span>
 </a>
 
@@ -129,7 +129,7 @@ src="https://www.facebook.com/tr?id=1137955562091197&ev=PageView&noscript=1"
 
 <section class="halo-bg halo-top">
   <div class="container">
-    <div class="section-head reveal">
+    <div class="section-head reveal" data-bg-word="Essence">
       <div class="eyebrow eyebrow-xl">品牌理念</div>
       <h2>答案不在外面，從來都在你裡面</h2>
       <p>如果你已經讀過很多書、試過很多工具，卻還是在同一個地方卡住——那不是你不夠努力，而是那個聲音一直被外界的方法蓋住了。鑰．本質的陪伴，不是給你新的答案，而是把你還沒被好好聽見的那部分，慢慢帶回光裡；像精油滲入肌膚一樣，讓改變從最深的地方開始發生。</p>
@@ -144,8 +144,12 @@ src="https://www.facebook.com/tr?id=1137955562091197&ev=PageView&noscript=1"
 
 <section class="alt section-light-texture">
   <div class="container">
-    <div class="about-sandwich reveal-group">
-      <img class="about-photo-small reveal" src="images/molly-portrait-formal.jpg" alt="Molly 老師">
+    <div class="about-layered">
+      <div class="al-visual reveal reveal-left">
+        <div class="al-block" aria-hidden="true"></div>
+        <img class="al-main" src="images/molly-portrait-formal.jpg" alt="Molly 老師">
+        <figure class="al-small"><img src="images/molly-consult-session.jpg" alt="Molly 為個案進行精油側寫諮詢" loading="lazy"></figure>
+      </div>
       <div class="about-text reveal">
         <div class="eyebrow eyebrow-xl">About Me</div>
         <h2 class="role-tagline">資深手術室護理師．內在陪伴引導者</h2>
@@ -154,14 +158,29 @@ src="https://www.facebook.com/tr?id=1137955562091197&ev=PageView&noscript=1"
         <h3 class="closing-line">卸下盔甲之後，你聽見的會是最溫柔的自己</h3>
         <a href="about.html" class="btn dark">深入了解 Molly →</a>
       </div>
-      <img class="about-photo-large reveal" src="images/molly-consult-session.jpg" alt="Molly 為個案進行精油側寫諮詢">
+    </div>
+  </div>
+</section>
+
+<!-- ===== 影片：陪伴的現場（按了才播，不拖慢首頁）===== -->
+<section class="moments section-light-texture">
+  <div class="container">
+    <div class="section-head reveal" data-bg-word="Moments">
+      <div class="eyebrow eyebrow-xl">Moments</div>
+      <h2>陪伴的現場</h2>
+      <p>講座、工作坊、小團體分享，一起聞油、一起聊，也一起把自己看清楚一點。</p>
+    </div>
+    <div class="moments-frame reveal">
+      <video controls playsinline preload="none" poster="images/mind-room-highlight-poster.jpg">
+        <source src="videos/mind-room-highlight.mp4" type="video/mp4">
+      </video>
     </div>
   </div>
 </section>
 
 <section class="oil-bg section-light-texture service-seam-top">
   <div class="container">
-    <div class="section-head reveal">
+    <div class="section-head reveal" data-bg-word="Service">
       <div class="eyebrow eyebrow-xl key-word" aria-label="Service">Serv<img class="key-letter" src="images/logo-key-vertical-brass.png" alt="">ce</div>
       <h2>鑰．本質的陪伴服務</h2>
       <p>比起艱澀的專有名詞，我們更在乎你有沒有被好好的聽懂<br>務實的陪你看懂自己，穩穩地走進鑰本質</p>
@@ -206,9 +225,9 @@ src="https://www.facebook.com/tr?id=1137955562091197&ev=PageView&noscript=1"
   </div>
 </section>
 
-<section class="alt section-light-texture">
+<section class="paper-bg">
   <div class="container">
-    <div class="section-head reveal">
+    <div class="section-head reveal" data-bg-word="Thoughts">
       <div class="eyebrow eyebrow-xl">Thoughts</div>
       <h2>學員心得分享</h2>
     </div>
@@ -262,6 +281,28 @@ src="https://www.facebook.com/tr?id=1137955562091197&ev=PageView&noscript=1"
 
 <script>
 (function () {
+  // 近期活動：過了 data-end 那天就藏起來，全部過期整條不顯示
+  var notice = document.querySelector('.home-notice');
+  if (notice) {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var items = notice.querySelectorAll('[data-end]');
+    var left = 0;
+    items.forEach(function (it) {
+      var p = it.getAttribute('data-end').split('-');
+      var end = new Date(+p[0], +p[1] - 1, +p[2]);
+      if (end < today) {
+        it.hidden = true;
+        var dot = it.previousElementSibling && it.previousElementSibling.classList.contains('hn-dot') ? it.previousElementSibling
+                : (it.nextElementSibling && it.nextElementSibling.classList.contains('hn-dot') ? it.nextElementSibling : null);
+        if (dot) dot.hidden = true;
+      } else { left++; }
+    });
+    if (items.length && !left) notice.hidden = true;
+    // 留下的項目之間只保留一個分隔點
+    var vis = [].slice.call(notice.querySelectorAll('.hn-text > span')).filter(function (e) { return !e.hidden; });
+    vis.forEach(function (e, i) { if (e.classList.contains('hn-dot') && (i === 0 || i === vis.length - 1 || vis[i - 1].classList.contains('hn-dot'))) e.hidden = true; });
+  }
+
   document.querySelectorAll('.testi-tab').forEach(function (tab) {
     tab.addEventListener('click', function () {
       var group = tab.closest('.container');

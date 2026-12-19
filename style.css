@@ -1999,3 +1999,149 @@ section.quiz-entry { position: relative; padding: 6rem 0 5.5rem; }
   .line-fab-icon svg { width: 27px; height: 27px; }
 }
 @media print { .line-fab { display: none; } }
+
+/* ── 首頁改版第二批（2026-12-20）── */
+/* 標題後面墊一個淡金色英文大字 */
+.section-head[data-bg-word] { position: relative; isolation: isolate; }
+.section-head[data-bg-word]::before {
+  content: attr(data-bg-word);
+  position: absolute;
+  left: 50%;
+  top: -0.35em;
+  transform: translateX(-50%);
+  z-index: -1;
+  font-family: 'Noto Serif TC', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(4.2rem, 15vw, 10rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: rgba(168, 137, 95, 0.09);
+  pointer-events: none;
+}
+
+/* About：主照片疊在香檳色大圓角色塊上，小照片像沖洗相片斜斜壓上去 */
+.about-layered {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 4.5rem;
+  align-items: center;
+}
+.al-visual { position: relative; padding: 2.5rem 0 3.5rem 2.5rem; }
+.al-block {
+  position: absolute;
+  top: 0; left: 0;
+  width: 78%; height: 82%;
+  border-top-left-radius: 130px;
+  border-bottom-right-radius: 24px;
+  background: linear-gradient(155deg, rgba(199, 173, 122, 0.55) 0%, rgba(168, 137, 95, 0.4) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.al-block::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(255, 253, 248, 0.6);
+  border-top-left-radius: 118px;
+  border-bottom-right-radius: 16px;
+}
+.al-main {
+  position: relative;
+  display: block;
+  width: 78%;
+  border-radius: 18px;
+  box-shadow:
+    0 2px 4px rgba(17, 27, 32, 0.08),
+    0 28px 56px -20px rgba(17, 27, 32, 0.4),
+    0 50px 90px -30px rgba(17, 27, 32, 0.25);
+}
+.al-small {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44%;
+  background: #fffdf8;
+  padding: 9px 9px 26px;
+  border-radius: 5px;
+  transform: rotate(5deg);
+  box-shadow:
+    0 2px 4px rgba(17, 27, 32, 0.1),
+    0 24px 44px -18px rgba(17, 27, 32, 0.45);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.al-small img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 2px; }
+.al-visual:hover .al-small { transform: rotate(2deg) translateY(-6px); }
+@media (max-width: 900px) {
+  .about-layered { grid-template-columns: 1fr; gap: 2.5rem; }
+  .al-visual { max-width: 460px; margin: 0 auto; padding: 1.75rem 0 2.5rem 1.75rem; }
+  .al-block { border-top-left-radius: 90px; }
+  .al-block::after { border-top-left-radius: 80px; }
+}
+
+/* 影片：陪伴的現場 */
+.moments-frame {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 10px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(199, 173, 122, 0.55), rgba(168, 137, 95, 0.3));
+  box-shadow:
+    0 2px 4px rgba(17, 27, 32, 0.08),
+    0 34px 64px -24px rgba(17, 27, 32, 0.45),
+    0 60px 100px -40px rgba(17, 27, 32, 0.25);
+}
+.moments-frame video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  background: var(--ink);
+}
+
+/* 學員心得：古籍紙頁底＋像夾在書裡的紙條 */
+section.paper-bg {
+  position: relative;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 252, 244, 0.9) 0%, rgba(245, 237, 224, 0) 60%),
+    radial-gradient(90% 70% at 50% 110%, rgba(168, 137, 95, 0.22) 0%, rgba(168, 137, 95, 0) 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.37  0 0 0 0 0.25  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    #f1e8da;
+  box-shadow: inset 0 1px 0 rgba(17, 27, 32, 0.06), inset 0 -1px 0 rgba(17, 27, 32, 0.06);
+}
+section.paper-bg .testi-panel.active {
+  position: relative;
+  max-width: 660px;
+  padding: 3rem 2.6rem 2.4rem;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.42  0 0 0 0 0.3  0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    #fffaf1;
+  border-radius: 4px;
+  transform: rotate(-1.2deg);
+  box-shadow:
+    0 2px 4px rgba(17, 27, 32, 0.07),
+    0 26px 50px -22px rgba(17, 27, 32, 0.38);
+  animation: paperIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+section.paper-bg .testi-panel[data-panel="2"].active { transform: rotate(1deg); }
+section.paper-bg .testi-panel.active::before { /* 一小段紙膠帶 */
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 120px;
+  height: 28px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgba(199, 173, 122, 0.45);
+  box-shadow: 0 1px 2px rgba(17, 27, 32, 0.08);
+}
+@keyframes paperIn {
+  from { opacity: 0; translate: 0 14px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  section.paper-bg .testi-panel.active { animation: none; }
+}
+@media (max-width: 640px) {
+  section.paper-bg .testi-panel.active { padding: 2.4rem 1.4rem 1.8rem; }
+}
