@@ -1821,3 +1821,181 @@ section.oil-bg > .container { position: relative; z-index: 1; }
 .member-code-row input{flex:1;min-width:0;padding:.55rem .7rem;border:1px solid rgba(160,130,90,.5);border-radius:8px;font:inherit;background:transparent;color:inherit}
 .member-code-row .btn{white-space:nowrap}
 .member-code-msg{font-size:.88em;color:var(--brass);margin-top:.35rem;min-height:1em}
+
+/* ── 首頁測驗入口（2026-12-20）：深色大圓角色塊＋斜放紙卡＋文字 ── */
+section.quiz-entry { position: relative; padding: 6rem 0 5.5rem; }
+.qe-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  align-items: center;
+  gap: 3rem;
+  min-height: 460px;
+}
+.qe-block {
+  position: absolute;
+  top: 0; bottom: -1.5rem;
+  left: 30%;
+  right: calc((100% - 100vw) / 2 - 1.75rem);
+  border-top-left-radius: 160px;
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgba(199, 173, 122, 0.16) 0%, rgba(199, 173, 122, 0) 55%),
+    linear-gradient(160deg, var(--deep) 0%, var(--ink) 70%);
+  box-shadow:
+    inset 0 1px 0 rgba(199, 173, 122, 0.18),
+    0 40px 80px -36px rgba(8, 12, 15, 0.55),
+    0 18px 30px -22px rgba(8, 12, 15, 0.4);
+  z-index: 0;
+}
+.qe-block::after { /* 細香檳金框線，沿著大圓角走 */
+  content: "";
+  position: absolute;
+  inset: 14px 0 14px 14px;
+  border: 1px solid rgba(199, 173, 122, 0.28);
+  border-right: none;
+  border-top-left-radius: 148px;
+  pointer-events: none;
+}
+.qe-cards {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 520px;
+}
+.qe-card {
+  position: absolute;
+  width: 46%;
+  background: #fffdf8;
+  padding: 10px 10px 0;
+  border-radius: 6px;
+  box-shadow:
+    0 2px 4px rgba(17, 27, 32, 0.08),
+    0 24px 44px -18px rgba(17, 27, 32, 0.45),
+    0 50px 80px -40px rgba(17, 27, 32, 0.3);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.qe-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; }
+.qe-card figcaption {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.18em;
+  color: var(--umber);
+  text-align: center;
+  padding: 0.55rem 0 0.65rem;
+}
+.qe-card.c1 { left: 0;   top: 130px; transform: rotate(-9deg); }
+.qe-card.c2 { left: 19%; top: 90px;  transform: rotate(4deg); z-index: 1; }
+.qe-card.c3 { left: 38%; top: 200px; transform: rotate(-2deg); z-index: 2; }
+.qe-cards:hover .c1 { transform: rotate(-13deg) translate(-14px, 6px); }
+.qe-cards:hover .c2 { transform: rotate(6deg) translate(0, -12px); }
+.qe-cards:hover .c3 { transform: rotate(1deg) translate(12px, 4px); }
+.qe-text {
+  position: relative;
+  z-index: 1;
+  color: var(--mist);
+  padding: 5rem 0 3rem 1rem;
+}
+.qe-eyebrow {
+  font-family: 'Noto Serif TC', serif;
+  font-size: clamp(1.9rem, 4vw, 2.7rem);
+  font-weight: 300;
+  color: var(--champagne);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  margin-bottom: 0.6rem;
+}
+.qe-eyebrow span {
+  display: block;
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.24em;
+  color: var(--bluegray);
+  margin-top: 0.6rem;
+}
+.qe-text h2 {
+  font-size: clamp(1.7rem, 3.6vw, 2.4rem);
+  color: var(--mist);
+  margin-bottom: 1rem;
+}
+.qe-line { width: 56px; height: 1px; background: var(--champagne); margin-bottom: 1.2rem; }
+.qe-text p { color: rgba(245, 241, 234, 0.82); max-width: 24em; margin-bottom: 1.1rem; }
+.qe-meta {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.8rem;
+}
+.qe-meta li {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--champagne);
+  border: 1px solid rgba(199, 173, 122, 0.4);
+  border-radius: 50px;
+  padding: 0.15rem 0.85rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .qe-card.c3 { animation: qeFloat 6s ease-in-out infinite; }
+  .qe-cards:hover .qe-card.c3 { animation: none; }
+}
+@keyframes qeFloat {
+  0%, 100% { transform: rotate(-2deg) translateY(0); }
+  50%      { transform: rotate(-2deg) translateY(-8px); }
+}
+@media (max-width: 760px) {
+  section.quiz-entry { padding: 3.5rem 0 3rem; }
+  .qe-stage { grid-template-columns: 1fr; gap: 0; min-height: 0; }
+  .qe-block { top: 200px; bottom: 0; left: -1.75rem; right: -1.75rem; border-top-left-radius: 90px; }
+  .qe-block::after { border-top-left-radius: 80px; }
+  .qe-cards { height: 300px; max-width: 360px; width: 100%; margin: 0 auto; }
+  .qe-card { width: 50%; }
+  .qe-card.c1 { top: 30px; }
+  .qe-card.c2 { top: 0; }
+  .qe-card.c3 { top: 90px; }
+  .qe-text { padding: 1.5rem 0.25rem 2.5rem; text-align: center; }
+  .qe-text p { margin-left: auto; margin-right: auto; }
+  .qe-line { margin-left: auto; margin-right: auto; }
+  .qe-meta { justify-content: center; }
+}
+
+/* ── 浮動 LINE 按鈕（line-float.js 產生）── */
+.line-fab {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 450;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 1.1rem 0.55rem 0.55rem;
+  border-radius: 50px;
+  background: var(--ink);
+  color: var(--mist);
+  border: 1px solid rgba(199, 173, 122, 0.55);
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  box-shadow: 0 16px 32px -14px rgba(8, 12, 15, 0.6), 0 3px 8px rgba(8, 12, 15, 0.25);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.4s ease;
+}
+.line-fab:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 22px 40px -14px rgba(8, 12, 15, 0.65), 0 0 0 4px rgba(199, 173, 122, 0.18);
+}
+.line-fab-icon {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: #06C755;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.line-fab-icon svg { width: 22px; height: 22px; }
+.line-fab.is-hidden { opacity: 0; pointer-events: none; transform: translateY(12px); }
+@media (max-width: 640px) {
+  .line-fab { right: 0.9rem; bottom: 0.9rem; padding: 0.45rem; }
+  .line-fab-text { display: none; }
+  .line-fab-icon { width: 44px; height: 44px; }
+  .line-fab-icon svg { width: 27px; height: 27px; }
+}
+@media print { .line-fab { display: none; } }
