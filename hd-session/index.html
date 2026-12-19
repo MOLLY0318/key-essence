@@ -71,6 +71,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.8 -apple-system,
 .ac4 .aside4{background:var(--p);border-left:4px solid var(--m);padding:3px 10px;border-radius:0 4px 4px 0}
 /* 生命靈數分頁（2026-12-14 Molly）：Molly 切到生命靈數、按一節，這裡就整頁換成那一節 */
 #numbox{position:absolute;inset:40px 0 0;overflow:auto;padding:10px 20px 30px;font-size:19px;line-height:1.85;color:#26343A;background:#F9F4EB}
+/* 2026-12-19 Molly：生命靈數講到全息圖時，左邊固定一張全息圖跟著亮燈，右邊是解釋 */
+#numbox.wh{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:28px;align-items:start;padding:18px 28px 40px}
+#numholo{position:sticky;top:0;background:#FFF1E6;border-radius:28px;padding:14px 14px 10px}
+#numholo svg{display:block;width:100%;height:auto;max-height:calc(100vh - 150px)}
+#numholo p{margin:6px 4px 2px;text-align:center;font-size:18px;line-height:1.5;color:#6d635a}
+#numholo p:empty{display:none}
+#nhsvg .lit{animation:hp .6s}@keyframes hp{from{opacity:.3}to{opacity:1}}
+@media (max-width:899px){#numbox.wh{display:block}#numholo{position:static;max-width:460px;margin:0 auto 18px}}
 .aniimg{display:block;width:100%;max-width:380px;margin:8px auto 14px;border-radius:16px}
 </style>
 </head>
@@ -84,7 +92,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.8 -apple-system,
   <div class="plcol" id="plP" hidden></div>
   <div class="text" id="text"></div>
 </div>
-<div id="numbox" hidden><div id="numin"></div></div>
+<div id="numbox" hidden><div id="numholo" hidden><svg id="nhsvg" viewBox="0 0 600 640" role="img" aria-label="天賦全息圖"></svg><p id="nhcap"></p></div><div id="numin"></div></div>
 <div class="msg" id="msg">等待會談開始……</div>
 <script>
 const CIR={
@@ -365,6 +373,7 @@ const NUMCSS=`:host{--bg:#F9F4EB;--card:#FFFDF8;--sand:#E8DED1;--ink:#18252B;--t
 :host .ok,:host .key{display:inline-block;font-size:12px;border-radius:999px;padding:0 8px;margin-left:4px;vertical-align:1px}
 :host .ok{background:#dfe8e2;color:#3f5a5f}
 :host .key{background:var(--champ);color:var(--ink)}
+.hfig{display:none!important}
 .in{max-width:1000px;margin:0 auto}.numwait{display:flex;align-items:center;justify-content:center;height:70vh;font-family:"Noto Serif TC","Songti TC",serif;font-size:24px;color:#A8895F}
 .fade{animation:f .5s}@keyframes f{from{opacity:.2}to{opacity:1}}`;
 /* 紫微分頁（2026-12-15）：十二宮格子＋白話 */
@@ -465,6 +474,7 @@ function apply(j){
     document.getElementById("stage").hidden=true;nb.hidden=false;document.getElementById("facts").innerHTML="";
     const zw=s.sys==="zw",x=zw?s.zw:s.num;
     const h=(zw?"zw:":"num:")+(x&&x.html?safe(x.html):`<div class="numwait">接下來，看看你的${zw?"紫微命盤":"生命靈數"}</div>`);
+    holoDraw(zw?null:s.hl);
     if(h!==lastText){if(!numRoot)numRoot=document.getElementById("numin").attachShadow({mode:"open"});
       numRoot.innerHTML=`<style>${zw?ZWCSS:NUMCSS}</style><div class="in fade">${h.slice(h.indexOf(":")+1)}</div>`;nb.scrollTop=0;lastText=h;}
     return;}
@@ -484,6 +494,32 @@ function apply(j){
   const T=s.text;
   const t=T?(T.head?safe(T.head):(String(T.html||"").includes('class="pair"')?"":`<h2>${esc(T.title)}</h2>`))+(T.label?`<h3>${esc(T.label)}</h3>`:"")+safe(T.html||""):`<div class="empty">跟著說明，看看圖上亮起來的地方</div>`;
   if(t!==lastText){const box=document.getElementById("text");box.innerHTML=t;box.querySelectorAll("span.ani").forEach(x=>{const m=/\bani(\d\d)\b/.exec(x.className);if(!m)return;const im=new Image();im.src="animals/"+m[1]+".jpg";im.alt="";im.className="aniimg";x.replaceWith(im);});box.scrollTop=0;box.classList.remove("fade");void box.offsetWidth;box.classList.add("fade");lastText=t;}
+}
+/* 全息圖：主持人只送數字和亮哪幾顆，這裡自己畫（2026-12-19 Molly） */
+let lastHolo="";
+function holoDraw(H){
+  const nb=document.getElementById("numbox"),box=document.getElementById("numholo");
+  const k=JSON.stringify(H||null);if(k===lastHolo)return;lastHolo=k;
+  if(!H||!H.d){box.hidden=true;nb.classList.remove("wh");return;}
+  box.hidden=false;nb.classList.add("wh");
+  const n=v=>String(v==null?"":v).replace(/[^0-9]/g,"").slice(0,2);
+  const P={I:[170,472],J:[250,472],K:[350,472],L:[430,472],M:[250,378],N:[350,378],O:[300,268],U:[60,230],T:[120,230],S:[180,230],V:[420,230],W:[480,230],X:[540,230],Q:[255,112],P:[345,112],R:[300,52]};
+  const src=String(H.src||""),res=String(H.res||""),tags=H.tags||{};
+  const INK="#1c1916",BR="#C2551B",MU="#8a7d70",RF="#8a6a4c";
+  let o=`<path d="M100 335 Q210 255 300 172 Q390 255 500 335" fill="none" stroke="${RF}" stroke-width="14" stroke-linecap="round"/><g stroke="${RF}" stroke-width="12" stroke-linecap="round"><line x1="195" y1="322" x2="405" y2="322"/><line x1="205" y1="425" x2="395" y2="425"/><line x1="130" y1="545" x2="470" y2="545"/><line x1="300" y1="322" x2="300" y2="545"/></g>`;
+  for(const [key,[cx,cy]] of Object.entries(P)){
+    const big=key==="O",r=big?40:28,fs=big?58:38,isR=res.includes(key),isS=src.includes(key),lit=isR||isS;
+    if(lit)o+=`<circle class="lit" cx="${cx}" cy="${cy}" r="${r+4}" fill="${isR?INK:BR}"/>`;
+    const col=lit?"#fff":("IJKLMNO".includes(key)?INK:MU);
+    o+=`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family="DM Serif Display,serif" font-style="italic" font-size="${fs+4}" fill="${col}">${n(H.d[key])}</text>`;
+    const tg=tags[key];
+    if(tg){const ty=cy===472?cy+54:cy===378?cy-38:cy-(big?58:46);o+=`<text x="${cx}" y="${ty}" text-anchor="middle" font-size="20" font-weight="700" fill="${isR?INK:BR}">${esc(String(tg).slice(0,8))}</text>`;}
+  }
+  (H.birth||[]).slice(0,4).forEach((b,i)=>{const cx=[170,250,350,430][i];o+=`<text x="${cx}" y="592" text-anchor="middle" font-family="DM Serif Display,serif" font-style="italic" font-size="26" fill="${INK}">${n(b).padStart(2,"0")}</text>`;});
+  o+=`<text x="170" y="622" text-anchor="middle" font-size="15" fill="${MU}">日</text><text x="250" y="622" text-anchor="middle" font-size="15" fill="${MU}">月</text><text x="390" y="622" text-anchor="middle" font-size="15" fill="${MU}">年</text>`;
+  {const on=!!H.so;o+=`<text x="530" y="48" text-anchor="middle" font-size="17" font-weight="700" fill="${BR}">潛意識</text><circle cx="530" cy="100" r="32" fill="${on?INK:"#fff"}" stroke="${on?INK:BR}" stroke-width="2" ${on?"":'stroke-dasharray="6 5"'}/><text x="530" y="100" text-anchor="middle" dominant-baseline="central" font-family="DM Serif Display,serif" font-style="italic" font-size="40" fill="${on?"#fff":INK}">${n(H.sub)}</text>`;}
+  document.getElementById("nhsvg").innerHTML=o;
+  document.getElementById("nhcap").textContent=String(H.cap||"").slice(0,80);
 }
 if(!code)msg("連結少了代號，請跟 Molly 再要一次連結。");
 else{
