@@ -456,9 +456,11 @@ const ZWCSS=`:host{--ink:#18252B;--text:#26343A;--muted:#7E8D91;--brass:#A8895F;
 .fade{animation:f .5s}@keyframes f{from{opacity:.2}to{opacity:1}}`;
 let numRoot=null;
 const OK=new Set(["H2","H3","H4","SMALL","I","HR","P","STRONG","B","EM","UL","OL","LI","TABLE","THEAD","TBODY","TR","TH","TD","DIV","H5","BLOCKQUOTE","CODE","BR","SPAN"]);
+const SP=new Set(["color","background","border","border-left","border-color","border-radius","padding","margin","display","grid-template-columns","gap","font","font-size","font-weight","font-style","line-height","text-align","letter-spacing"]);
 function safe(html){const d=new DOMParser().parseFromString("<div>"+html+"</div>","text/html");
   (function walk(n){[...n.children].forEach(c=>{if(!OK.has(c.tagName)){c.replaceWith(document.createTextNode(c.textContent));return;}
-    [...c.attributes].forEach(a=>{if(a.name==="style"){const ok=a.value.split(";").map(x=>x.trim()).filter(x=>/^(color|background|border-color)\s*:\s*#[0-9a-fA-F]{3,6}$/.test(x)).join(";");if(ok)c.setAttribute("style",ok);else c.removeAttribute("style");}else if(a.name!=="class")c.removeAttribute(a.name);});walk(c);});})(d.body.firstChild);
+    /* 2026-12-19 Molly：天賦全息的卡片要跟個案網頁一樣好看——排版用的樣式留下（只限下面這些、不能帶網址）；data-g 留著讓 iPad 捲到那一組 */
+    [...c.attributes].forEach(a=>{if(a.name==="style"){const ok=a.value.split(";").map(x=>x.trim()).filter(x=>{const m=/^([a-z-]+)\s*:\s*(.+)$/.exec(x);return m&&SP.has(m[1])&&/^[#0-9a-zA-Z.%,\s\-()'"\/!]+$/.test(m[2])&&!/url|expression|javascript|\\/i.test(m[2]);}).join(";");if(ok)c.setAttribute("style",ok);else c.removeAttribute("style");}else if(a.name==="data-g"&&/^\d{1,2}$/.test(a.value)){}else if(a.name!=="class")c.removeAttribute(a.name);});walk(c);});})(d.body.firstChild);
   return d.body.firstChild.innerHTML;}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let lastText="";
@@ -475,8 +477,11 @@ function apply(j){
     const zw=s.sys==="zw",x=zw?s.zw:s.num;
     const h=(zw?"zw:":"num:")+(x&&x.html?safe(x.html):`<div class="numwait">接下來，看看你的${zw?"紫微命盤":"生命靈數"}</div>`);
     holoDraw(zw?null:s.hl);
+    const hg=(!zw&&s.hl&&x)?x.id+":"+s.hl.g:"",secChanged=!lastG||lastG.split(":")[0]!==(x&&x.id);
     if(h!==lastText){if(!numRoot)numRoot=document.getElementById("numin").attachShadow({mode:"open"});
       numRoot.innerHTML=`<style>${zw?ZWCSS:NUMCSS}</style><div class="in fade">${h.slice(h.indexOf(":")+1)}</div>`;nb.scrollTop=0;lastText=h;}
+    /* 你在主持人畫面點天賦全息的某一組：iPad 右邊捲到那一組（換節時不捲，從頭看）2026-12-19 Molly */
+    if(hg&&hg!==lastG){if(!secChanged&&s.hl.g!=null){const el=numRoot.querySelector(`[data-g="${+s.hl.g}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}lastG=hg;}else if(!hg)lastG="";
     return;}
   if(!nb.hidden){nb.hidden=true;lastText="";}
   document.getElementById("stage").hidden=false;
@@ -496,7 +501,7 @@ function apply(j){
   if(t!==lastText){const box=document.getElementById("text");box.innerHTML=t;box.querySelectorAll("span.ani").forEach(x=>{const m=/\bani(\d\d)\b/.exec(x.className);if(!m)return;const im=new Image();im.src="animals/"+m[1]+".jpg";im.alt="";im.className="aniimg";x.replaceWith(im);});box.scrollTop=0;box.classList.remove("fade");void box.offsetWidth;box.classList.add("fade");lastText=t;}
 }
 /* 全息圖：主持人只送數字和亮哪幾顆，這裡自己畫（2026-12-19 Molly） */
-let lastHolo="";
+let lastHolo="",lastG="";
 function holoDraw(H){
   const nb=document.getElementById("numbox"),box=document.getElementById("numholo");
   const k=JSON.stringify(H||null);if(k===lastHolo)return;lastHolo=k;
