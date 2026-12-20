@@ -126,6 +126,12 @@ button { font: inherit; cursor: pointer; }
 .option:hover { border-color: var(--champagne); }
 .option.picked { border-color: var(--brass); background: var(--sand); }
 .option .tag { color: var(--brass); font-family: 'Noto Serif TC', serif; margin-right: 0.4rem; }
+.option.picked .tag::after { content: ' ✓'; }
+.q-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 1.1rem; }
+.q-actions[hidden] { display: none; }
+.q-actions .btn[disabled] { opacity: .4; cursor: default; }
+.skip { background: none; border: 0; color: var(--bluegray); font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; padding: 0.4rem; }
+.skip:hover { color: var(--umber); }
 .hint { text-align: center; font-size: 0.82rem; color: var(--bluegray); margin: 1rem 0; }
 .back { background: none; border: 0; color: var(--bluegray); font-size: 0.9rem; padding: 0.4rem 0 2rem; }
 .back[disabled] { visibility: hidden; }
@@ -242,7 +248,11 @@ button { font: inherit; cursor: pointer; }
     <p class="q-intro" id="qIntro"></p>
     <h2 class="q-title" id="qTitle"></h2>
     <div class="options" id="options"></div>
-    <p class="hint">沒有對錯，選最像你最近的那一個</p>
+    <div class="q-actions" id="qActions">
+      <button class="btn" id="nextBtn" disabled>下一題 →</button>
+      <button class="skip" id="skipBtn">這題都不太像我，跳過</button>
+    </div>
+    <p class="hint" id="qHint">沒有對錯，最多選兩個；都不像就跳過</p>
     <button class="back" id="backBtn">‹ 上一題</button>
   </div>
 </main>
@@ -433,7 +443,7 @@ const CENTERS = {
 };
 
 // 每個選項對應一個中心；每個中心在 9 題裡剛好出現 4 次
-// 每個題位有 A／B／C 三版，同一題位的三版用同一組 4 個中心，所以隨機抽版本不影響計分
+// 每個題位有 A／B／C 三版，同一題位的三版大多用同一組 4 個中心，所以隨機抽版本不影響計分（例外見 drawQuestions 上方 PAIRED）
 // （題庫架構與面向對照：100_Todo/projects/精油測驗-引流工具/題庫架構表.md）
 const VERSION_A = [
   { q: '一天結束、終於回到家，你最常出現的狀態是？', o: [
@@ -486,7 +496,7 @@ const VERSION_A = [
 const VERSION_B = [
   { q: '週一早上，新的一週開始，你最常？', o: [
     ['還沒下床，腦中已經把這週會遇到的狀況想過一輪', 'head'],
-    ['早餐桌上大家都安安靜靜的，你忍不住先找話題，怕氣氛冷下來', 'throat'],
+    ['身邊一安靜下來（家裡、車上、群組都算），你就忍不住先找話題，怕氣氛冷掉', 'throat'],
     ['身體很重，一想到今天要做的事，就覺得好不想碰', 'sacral'],
     ['週末的低落還沒散，一點小事就讓你煩', 'solar']]},
   { q: '最近一次，終於做完一件很費力的事（工作、活動、家裡大整理），腦中冒出的第一句話比較像？', o: [
@@ -509,9 +519,9 @@ const VERSION_B = [
     ['「再查一點資料、再問一個人，應該就確定了。」', 'ajna'],
     ['「現在這樣也還好，離開了不一定有更好的。」', 'ego'],
     ['「其實第一個瞬間就有感覺了，只是一直不理它。」', 'spleen']]},
-  { q: '開會的時候，你最常？', o: [
-    ['主管語氣一沉，你就覺得是在說你', 'solar'],
-    ['開會前把資料查了又查，還是怕有地方沒弄清楚', 'ajna'],
+  { q: '跟一群人討論事情的時候（工作、家長群、社團都算），你最常？', o: [
+    ['有人語氣一沉，你就覺得是在說你', 'solar'],
+    ['討論前把資料查了又查，還是怕有地方沒弄清楚', 'ajna'],
     ['被點名時說得很順，自己主動開口反而卡住', 'throat'],
     ['怕被看輕，搶著先說「這個我可以」', 'ego']]},
   { q: '難得一整天沒有安排，腦中最常冒出的是？', o: [
@@ -519,11 +529,11 @@ const VERSION_B = [
     ['「沒事做反而不安心，總覺得會出什麼事。」', 'spleen'],
     ['「難得有空，不做點什麼好像很浪費。」', 'root'],
     ['「待在家總覺得哪裡不對，想出門又不知道去哪。」', 'g']]},
-  { q: '這陣子事情一件件疊上來，身邊的人最常對你說的是？', o: [
-    ['「你是不是又答應人家了？」', 'ego'],
-    ['「你看起來不是累，是根本不想做。」', 'sacral'],
-    ['「不舒服要講啊，不要都吞下去。」', 'solar'],
-    ['「你不舒服多久了，還不去看醫生？」', 'spleen']]},
+  { q: '這陣子事情一件件疊上來，你最像？', o: [
+    ['又答應了別人，回頭才發現自己接太多', 'ego'],
+    ['其實不是累，是一想到要做就好抗拒', 'sacral'],
+    ['心裡明明不舒服，還是都吞下去不說', 'solar'],
+    ['身體不舒服好一陣子了，還是一直拖著不去看', 'spleen']]},
   { q: '看到一個很吸引你的新課程，你通常？', o: [
     ['心想：「這次說不定就能真正認識自己了。」', 'g'],
     ['越看越好奇，又順手查了好幾門相關的課', 'head'],
@@ -547,8 +557,8 @@ const VERSION_C = [
     ['滑到一篇健康文章，越看越覺得自己也有那些症狀', 'spleen'],
     ['看著別人的生活，想著自己是不是也該變成那樣', 'g'],
     ['回去看了好幾次，自己的貼文有誰回了沒有', 'throat']]},
-  { q: '家族聚會結束，回程的路上，最常留在你心裡的是？', o: [
-    ['一回到那個家，好像又變回小時候的那個角色', 'g'],
+  { q: '一場人很多的聚會（家族、婚禮、聚餐）結束，回程路上最常留在你心裡的是？', o: [
+    ['在那群人裡，好像又變回某個固定的角色，回程才覺得好不像自己', 'g'],
     ['從頭忙到尾，身體掏空了，卻說不出到底忙了什麼', 'sacral'],
     ['覺得自己剛剛話太多，該說的卻好像都沒說到', 'throat'],
     ['當下笑笑的沒事，回程才越想越不舒服', 'solar']]},
@@ -561,10 +571,10 @@ const VERSION_C = [
     ['事情過了很久，一想起來身體還是會緊', 'solar'],
     ['到現在還希望有人幫你分析清楚，到底是誰的問題', 'ajna'],
     ['覺得自己說的話，在那段關係裡常常被跳過', 'throat'],
-    ['明知道對自己不好，還是捨不得放手', 'ego']]},
-  { q: '家人要做一個重要的改變（升學、換工作、搬家），你通常？', o: [
+    ['明知道對自己不好，還是捨不得放手', 'spleen']]},
+  { q: '身邊重要的人（家人、伴侶、好朋友）要做一個重要的改變，你通常？', o: [
     ['他的問題好像變成你的，一定要幫他想出答案', 'head'],
-    ['每個可能出錯的地方，你都先替他擔心過一輪', 'spleen'],
+    ['覺得自己一定要幫上忙，幫不上就好像自己很沒用', 'ego'],
     ['忍不住催他快點決定，好讓這件事趕快落地', 'root'],
     ['心裡已經替他選好方向，覺得照著走就對了', 'g']]},
   { q: '重要的人最近很忙、沒空陪你，你心裡最常冒出的是？', o: [
@@ -572,7 +582,7 @@ const VERSION_C = [
     ['「他忙到很晚，我也跟著忙，結果隔天整個人都沒電。」', 'sacral'],
     ['「他說沒空，是不是在嫌我？」', 'solar'],
     ['「我們之間是不是出了什麼問題？」', 'spleen']]},
-  { q: '同學會上，聽到老同學說起他這幾年的轉變（換跑道、創業、搬到國外），你腦中最先冒出的是？', o: [
+  { q: '聽到朋友說起他這幾年的轉變（換跑道、創業、搬家），你腦中最先冒出的是？', o: [
     ['「我是不是也該像他那樣？不然好像很沒用。」', 'g'],
     ['「我這些年到底做了什麼？」以前的畫面一段段跑出來，一直想當初是哪一步走錯了', 'head'],
     ['「再不做點什麼，就真的來不及了。」', 'root'],
@@ -592,17 +602,25 @@ function shuffled(arr) {
   return a;
 }
 
+// 例外（2026-12-20 Molly 決定 6C「捨不得放手」算直覺）：6C 換成直覺、7C 換成意志力，
+// 所以 6C 和 7C 一定一起出現，九個中心才會各剛好 4 次
+const PAIRED = [[5, 6, 2]];   // [題位6, 題位7, 版本C]（從 0 算）
 function drawQuestions() {
-  return QUESTION_BANK.map(vs => {
-    const q = vs[Math.floor(Math.random() * vs.length)];
-    return { q: q.q, o: shuffled(q.o) };
+  const pick = QUESTION_BANK.map(vs => Math.floor(Math.random() * vs.length));
+  PAIRED.forEach(([a, b, v]) => {
+    if (pick[a] === v) pick[b] = v;
+    else if (pick[b] === v) pick[b] = Math.floor(Math.random() * (QUESTION_BANK[b].length - 1));  // 只抽 A、B
   });
+  return QUESTION_BANK.map((vs, i) => ({ q: vs[pick[i]].q, o: shuffled(vs[pick[i]].o) }));
 }
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 const $ = id => document.getElementById(id);
 
-let answers = [];      // 每題選到的中心 key
+let answers = [];      // 每題選到的中心 key 陣列：0～2 個（空陣列＝這題跳過）
+let current = [];      // 這一題目前勾選的 key
+const MAX_PICK = 2;    // 每題最多選兩個（2026-12-20 樣品）
+const MIN_ANSWERED = 5; // 至少答 5 題（不含跳過）才出結果
 let step = 0;          // 目前題號；等於 QUESTIONS.length 時是同分題
 let tieKeys = [];
 let mainKey = null;
@@ -628,7 +646,7 @@ function show(id) {
 
 function scores() {
   const s = Object.fromEntries(ORDER.map(k => [k, 0]));
-  answers.forEach(k => { s[k] += 1; });
+  answers.forEach(arr => (arr || []).forEach(k => { s[k] += 1; }));
   return s;
 }
 
@@ -652,30 +670,69 @@ function renderQuestion() {
     // 題目頁輪流放不同中心的小鑰，和該題選項無關，作答的人看不出對應
     $('qFigure').innerHTML = figure(ORDER[(step * 4) % ORDER.length], 'tense', '');
   }
+  current = [];
   $('options').innerHTML = opts.map(([text, key], i) =>
     `<button class="option" data-key="${key}"><span class="tag">${isTie ? '・' : LETTERS[i]}</span>${text}</button>`
   ).join('');
+  // 同分題只選一個、點了就走；一般題可勾 1～2 個，按「下一題」
+  $('qActions').hidden = isTie;
+  $('qHint').textContent = isTie ? '選一個最想先處理的就好' : '沒有對錯，最多選兩個；都不像就跳過';
+  $('nextBtn').disabled = true;
   $('options').querySelectorAll('.option').forEach(btn => {
     btn.addEventListener('click', () => {
-      btn.classList.add('picked');
-      setTimeout(() => pick(btn.dataset.key), 180);
+      if (isTie) {
+        btn.classList.add('picked');
+        setTimeout(() => pickTie(btn.dataset.key), 180);
+        return;
+      }
+      const k = btn.dataset.key;
+      if (current.includes(k)) {
+        current = current.filter(x => x !== k);
+      } else {
+        current.push(k);
+        if (current.length > MAX_PICK) current.shift();   // 選第三個時，換掉最早選的
+      }
+      $('options').querySelectorAll('.option').forEach(b => b.classList.toggle('picked', current.includes(b.dataset.key)));
+      $('nextBtn').disabled = current.length === 0;
     });
   });
 }
 
-function pick(key) {
-  if (step === QUESTIONS.length) {
-    mainKey = key;
-    renderResult();
-    return;
-  }
-  answers[step] = key;
+function renderFew(answered, top) {
+  // 大部分題目都跳過時，不硬給結果
+  $('bar').style.width = '100%';
+  $('qcount').textContent = '';
+  $('qFigure').innerHTML = '';
+  $('qActions').hidden = true;
+  $('qIntro').textContent = `這次有 ${QUESTIONS.length - answered} 題都不太像你，資料不夠，硬給結果可能不準。可能你最近的狀態還不錯，也可能題目剛好沒問到你的情況。`;
+  $('qTitle').textContent = '想怎麼做？';
+  $('qHint').textContent = '每次的題目會換一些，重測可能遇到更像你的';
+  const opts = [['重新作答（換一組題目）', 'again']];
+  if (top > 0) opts.push(['還是先看看目前的結果', 'show']);
+  opts.push(['直接到 LINE 跟 Molly 聊聊', 'line']);
+  $('options').innerHTML = opts.map(([t, k]) => `<button class="option" data-act="${k}"><span class="tag">・</span>${t}</button>`).join('');
+  $('options').querySelectorAll('.option').forEach(btn => btn.addEventListener('click', () => {
+    const a = btn.dataset.act;
+    if (a === 'again') start();
+    else if (a === 'line') window.open(`https://line.me/R/ti/p/${LINE_ID}`, '_blank');
+    else decide(true);
+  }));
+}
+
+function commit(arr) {
+  answers[step] = arr;
   answers.length = step + 1;
   step += 1;
   if (step < QUESTIONS.length) { renderQuestion(); return; }
+  decide(false);
+}
 
+function decide(force) {
   const s = scores();
   const top = Math.max(...Object.values(s));
+  const answered = answers.filter(a => a && a.length).length;
+  if (!force && answered < MIN_ANSWERED) { step = QUESTIONS.length; renderFew(answered, top); return; }
+  step = QUESTIONS.length;
   tieKeys = ORDER.filter(k => s[k] === top);
   if (tieKeys.length > 1) {
     renderQuestion();
@@ -685,11 +742,21 @@ function pick(key) {
   }
 }
 
+function pickTie(key) {
+  mainKey = key;
+  renderResult();
+}
+
 function goBack() {
   if (step === 0) return;
-  step -= 1;
+  step = Math.min(step, QUESTIONS.length) - 1;
+  const prev = answers[step] || [];
   answers.length = step;
   renderQuestion();
+  // 回上一題時，把之前勾的選項還原
+  current = prev.slice();
+  $('options').querySelectorAll('.option').forEach(b => b.classList.toggle('picked', current.includes(b.dataset.key)));
+  $('nextBtn').disabled = current.length === 0;
 }
 
 function lineUrl(text) {
@@ -782,6 +849,8 @@ $('bookBtn').href = lineUrl('預約人類圖陪伴');
 $('startBtn').addEventListener('click', start);
 $('againBtn').addEventListener('click', start);
 $('backBtn').addEventListener('click', goBack);
+$('nextBtn').addEventListener('click', () => { if (current.length) commit(current.slice()); });
+$('skipBtn').addEventListener('click', () => commit([]));
 $('homeFigures').innerHTML = ['head', 'throat', 'solar'].map(k => figure(k, 'tense', '')).join('');
 </script>
 </body>
