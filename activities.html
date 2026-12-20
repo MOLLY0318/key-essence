@@ -81,6 +81,8 @@ html:not(.dk-is-desktop) .dk-desk, html:not(.dk-is-desktop) .dk-desk-copy { disp
 html.dk-is-desktop .dk-mobile-send { display: none; }
 .dk-box { max-height: calc(100vh - 32px); overflow-y: auto; }
 .dk-remind { margin-top: 1rem; padding: 0.8rem 1rem; background: rgba(176,151,110,.12); border-radius: 10px; font-size: 0.88rem !important; color: #2b3a3e !important; }
+.ev-empty{text-align:center;color:var(--umber);line-height:1.9}
+.ev-list li[hidden],.ev-list[hidden]{display:none}
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -134,11 +136,25 @@ src="https://www.facebook.com/tr?id=1137955562091197&ev=PageView&noscript=1"
       <div class="eyebrow eyebrow-xl">Upcoming</div>
       <h2>近期行程</h2>
     </div>
-    <ul class="ev-list reveal">
-      <li><b>11/21（六）、11/22（日）14:00–21:00</b>公館禮客見面會｜精油側寫＋身心手技：內臟按摩體驗<br><a href="events.html#market">看時段與預約 →</a></li>
-      <li><b>11/29（日）13:00–15:00、16:00–18:00，共兩場</b>詠嘆樂活特約｜身體舒壓＋徒手精雕小臉<br><a href="events-yuexuan.html">看介紹與預約 →</a></li>
-      <li><b>12/20（日）10:00–18:00，共三場</b>身心手技按摩特約｜復生老師<br><a href="events.html#special">看介紹與預約 →</a></li>
+    <!-- 每項 data-end 填最後一天，過了那天自動藏起來；全部過期就顯示下面「目前沒有排定的活動」。排了新活動也要改 nav-events.js 的日期 -->
+    <ul class="ev-list reveal" id="evList">
+      <li data-end="2026-12-20"><b>12/20（日）10:00–18:00，共三場</b>身心手技按摩特約｜復生老師<br><a href="events.html#special">看介紹與預約 →</a></li>
     </ul>
+    <div class="ev-empty" id="evEmpty" hidden>
+      <p>目前沒有排定的活動。<br>下一場確定後會先在 LINE 通知，想第一時間知道，可以先加 LINE。</p>
+      <div class="cta-row"><a href="https://line.me/R/ti/p/@864ihpsq" target="_blank" rel="noopener" class="btn dark">加 LINE，等下一場活動</a></div>
+    </div>
+    <script>
+    (function () {
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var left = 0;
+      document.querySelectorAll('#evList [data-end]').forEach(function (li) {
+        var p = li.getAttribute('data-end').split('-');
+        if (new Date(+p[0], +p[1] - 1, +p[2]) < today) li.hidden = true; else left++;
+      });
+      if (!left) { document.getElementById('evList').hidden = true; document.getElementById('evEmpty').hidden = false; }
+    })();
+    </script>
   </div>
 </section>
 
@@ -265,5 +281,6 @@ KE_FULL.forEach(function (k) {
 </script>
 
 <script src="line-float.js" defer></script>
+<script src="nav-events.js" defer></script>
 </body>
 </html>
