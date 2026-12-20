@@ -112,6 +112,7 @@ button { font: inherit; cursor: pointer; }
 .q-title { font-size: 1.3rem; line-height: 1.6; margin: 0.6rem 0 1.2rem; }
 .q-intro { background: var(--sand); border-radius: 4px; padding: 0.9rem 1rem; color: var(--umber); font-size: 0.95rem; line-height: 1.8; margin-top: 0.8rem; }
 .q-intro:empty { display: none; }
+.q-guide { display: inline-block; background: var(--sand); color: var(--umber); font-size: 0.95rem; font-weight: 600; line-height: 1.6; padding: 0.55rem 1rem; border-radius: 8px; margin: -0.4rem 0 1rem; white-space: pre-line; }
 .options { display: grid; gap: 10px; }
 .option {
   text-align: left;
@@ -247,12 +248,13 @@ button { font: inherit; cursor: pointer; }
     <div class="q-figure" id="qFigure"></div>
     <p class="q-intro" id="qIntro"></p>
     <h2 class="q-title" id="qTitle"></h2>
+    <p class="q-guide" id="qHint">可以選 1～2 個
+好幾個都像，就選最近最常發生的兩個</p>
     <div class="options" id="options"></div>
     <div class="q-actions" id="qActions">
       <button class="btn" id="nextBtn" disabled>下一題 →</button>
       <button class="skip" id="skipBtn">這題都不太像我，跳過</button>
     </div>
-    <p class="hint" id="qHint">沒有對錯，最多選兩個；都不像就跳過</p>
     <button class="back" id="backBtn">‹ 上一題</button>
   </div>
 </main>
@@ -676,7 +678,7 @@ function renderQuestion() {
   ).join('');
   // 同分題只選一個、點了就走；一般題可勾 1～2 個，按「下一題」
   $('qActions').hidden = isTie;
-  $('qHint').textContent = isTie ? '選一個最想先處理的就好' : '沒有對錯，最多選兩個；都不像就跳過';
+  $('qHint').textContent = isTie ? '選一個最想先處理的就好' : '可以選 1～2 個\n好幾個都像，就選最近最常發生的兩個';
   $('nextBtn').disabled = true;
   $('options').querySelectorAll('.option').forEach(btn => {
     btn.addEventListener('click', () => {
