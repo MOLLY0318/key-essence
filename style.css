@@ -778,7 +778,7 @@ ul.credential-list.panel-list li::before {
   overflow: hidden;
 }
 .jotform-embed iframe { display: block; border-radius: 16px; }
-#experience, #book, #book-form { scroll-margin-top: 120px; }
+#experience, #book, #book-form, #testimonial { scroll-margin-top: 120px; }
 
 /* ── 預約區：手機開 LINE／電腦看 QR code＋表單（booking.js 加上 is-mobile／is-desktop） ── */
 .book-mobile { max-width: 420px; margin: 2.5rem auto 0; text-align: center; }
