@@ -65,6 +65,13 @@ src="https://www.facebook.com/tr?id=1137955562091197&ev=PageView&noscript=1"
 .home-notice:hover .hn-go { text-decoration: underline; }
 .home-notice .hn-text span { white-space: nowrap; }
 @media (max-width: 640px) { .home-notice .hn-text { display: flex; flex-direction: column; } .home-notice .hn-dot { display: none; } }
+.isle-entry .isle-frame{position:relative;display:block;max-width:980px;margin-inline:auto;border-radius:24px;overflow:hidden;background:#9cc4c6;box-shadow:0 30px 60px -28px rgba(17,27,32,.5);text-decoration:none}
+.isle-entry .isle-frame img{display:block;width:100%;height:auto;aspect-ratio:16/7.6;object-fit:cover;transition:transform .8s}
+.isle-entry .isle-frame:hover img{transform:scale(1.03)}
+.isle-entry h2 span{display:inline-block}
+.isle-entry .isle-cta{text-align:center;margin-top:2rem}
+.isle-entry .isle-cta p{margin-top:1rem;font-size:.92rem;color:#5b6a6e}
+@media(max-width:760px){.isle-entry .isle-frame img{aspect-ratio:16/8.6}}
 </style>
 </head>
 <body>
@@ -124,6 +131,19 @@ src="https://www.facebook.com/tr?id=1137955562091197&ev=PageView&noscript=1"
         <a class="btn solid" href="quiz/index.html">開始掃描 →</a>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- 本質之島入口 -->
+<section class="isle-entry section-light-texture" id="isle">
+  <div class="container">
+    <div class="section-head reveal" data-bg-word="Island">
+      <div class="eyebrow eyebrow-xl">Essence Island</div>
+      <h2><span>還不知道從哪裡開始？</span><span>先上島逛逛</span></h2>
+      <p>十座小島，裝著鑰．本質的服務、文章、選物和免費測驗。<br>走到哪裡想停，就停在哪裡。</p>
+    </div>
+    <a class="isle-frame reveal" href="island/" aria-label="上島逛逛：本質之島"><img src="images/essence-island-entry.jpg" alt="從空中看本質之島：十座用小橋連起來的小島" width="1440" height="684" loading="lazy"></a>
+    <div class="isle-cta reveal"><a class="btn dark" href="island/">上島逛逛 →</a><p>不需要登入，手機也能逛</p></div>
   </div>
 </section>
 
