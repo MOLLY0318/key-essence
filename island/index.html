@@ -332,7 +332,7 @@ const sunAt=ms=>{const t=(ms/864e5+2440587.5-2451545)/36525,r=Math.PI/180,m=(357
 function termOn(d){const a=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-288e5+69e3,k=x=>Math.floor((sunAt(x)-285+360)%360/15),b=k(a+864e5);return k(a)!==b?b:-1}
 function setScene(){const d=new Date(),own=over.season&&over.season!==seasonOn(d),fest=over.fest??(own?'':festOn(d));let wx=over.wx??(own?'fair':wxOn(d,fest)),season=over.season??(wx==='snow'?'winter':seasonOn(d));if(wx==='snow'&&season!=='winter')wx='fair';sceneNow={season,wx,fest};const k=Object.values(sceneNow).join();if(k!==sceneKey&&W){sceneKey=k;W.scene(sceneNow)}}
 setInterval(setScene,60000);
-/* ========= 音樂：歌是「music.mp3」（Molly 用 Suno 做的純音樂，音量已先調小）。海浪、鳥叫、蟲鳴、雨聲由程式即時產生，跟著場景變。預設關著，客人按了才有聲音 ========= */
+/* ========= 音樂：歌是「music.mp3」（Molly 用 Suno 做的純音樂，音量已先調小）。海浪、鳥叫、蟲鳴、雨聲由程式即時產生，跟著場景變。進島就自動播（2026-12-23 Molly 要的），不想聽再按「關音樂」 ========= */
 function makeSound(ctx,out){
  const gain=(v,to)=>{const g=ctx.createGain();g.gain.value=v;g.connect(to);return g},master=gain(.9,out),now=()=>ctx.currentTime,R=(a,b)=>a+Math.random()*(b-a);
  const N=ctx.sampleRate*6,nb=ctx.createBuffer(1,N,ctx.sampleRate),nd=nb.getChannelData(0);let q=0;for(let i=0;i<N;i++){const w=Math.random()*2-1;q=.97*q+.03*w;nd[i]=q*4+w*.12}for(let i=0,F=ctx.sampleRate/2;i<F;i++)nd[i]=nd[i]*(i/F)+nd[N-F+i]*(1-i/F);
@@ -362,7 +362,13 @@ const songGo=()=>{if(!song){song=new Audio('music.mp3');song.loop=true}song.play
 function setMusic(on){sOn=on;$('#bMu').setAttribute('aria-pressed',on);$('#bMu').textContent=on?'♪ 關音樂':'♪ 開音樂';clearInterval(stimer);
  if(on){songGo();if(!sctx){sctx=new(window.AudioContext||window.webkitAudioContext)();snd=makeSound(sctx,sctx.destination);snd.master.gain.value=0}sctx.resume();snd.master.gain.cancelScheduledValues(0);snd.master.gain.setTargetAtTime(.9,sctx.currentTime,.8);sStep();stimer=setInterval(sStep,800)}
  else{song?.pause();if(sctx){snd.master.gain.cancelScheduledValues(0);snd.master.gain.setTargetAtTime(0,sctx.currentTime,.2);setTimeout(()=>{if(!sOn)sctx.suspend()},1200)}}}
-$('#bMu').onclick=()=>{try{setMusic(!sOn)}catch(e){console.error(e);song?.pause();sOn=false;clearInterval(stimer);$('#bMu').setAttribute('aria-pressed','false');$('#bMu').textContent='♪ 開音樂';toast('這台裝置暫時放不出音樂。',3000)}};
+$('#bMu').onclick=()=>{disarm();try{setMusic(!sOn)}catch(e){console.error(e);song?.pause();sOn=false;clearInterval(stimer);$('#bMu').setAttribute('aria-pressed','false');$('#bMu').textContent='♪ 開音樂';toast('這台裝置暫時放不出音樂。',3000)}};
+/* 自動播：先直接試；瀏覽器規定要先碰過畫面才能出聲時，就等客人第一次點任何地方（含選「先隨便逛逛」）再開始 */
+const ARM=['pointerup','touchend','click','keydown'];
+const disarm=()=>ARM.forEach(n=>removeEventListener(n,autoMu,true));
+function autoMu(e){if(e?.target?.closest?.('#bMu')||e?.key==='Escape')return;if(navigator.userActivation&&!navigator.userActivation.isActive)return;disarm();if(!sOn)try{setMusic(true)}catch(x){console.warn('音樂放不出來',x);sOn=false}}
+{ARM.forEach(n=>addEventListener(n,autoMu,true));
+ if(!document.hidden){song=new Audio('music.mp3');song.loop=true;let armed=true;ARM.forEach(n=>addEventListener(n,()=>armed=false,{once:true,capture:true}));song.play().then(()=>{if(armed&&!sOn){disarm();setMusic(true)}else if(!sOn)song.pause()}).catch(()=>{})}}
 /* 切到別的分頁或鎖螢幕就先停，回來再繼續 */
 document.addEventListener('visibilitychange',()=>{if(!sOn||!sctx)return;clearInterval(stimer);if(document.hidden){song?.pause();sctx.suspend()}else{songGo();sctx.resume();sStep();stimer=setInterval(sStep,800)}});
 /* ========= 訪客自己的角色：只存在訪客自己的瀏覽器，不會傳出去 ========= */
