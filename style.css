@@ -1958,6 +1958,9 @@ section.quiz-entry { position: relative; padding: 6rem 0 5.5rem; }
   .qe-meta { justify-content: center; }
 }
 
+/* 公告列全部過期時整條收起來（不加這行會留一條空的） */
+.home-notice[hidden] { display: none; }
+
 /* ── 首頁：2027 命盤歌入口 ── */
 section.song-entry { background: var(--ink); padding: 5rem 0; overflow: hidden; }
 .song-entry .container { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 4rem; align-items: center; max-width: 1040px; }
