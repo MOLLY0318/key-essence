@@ -1958,6 +1958,23 @@ section.quiz-entry { position: relative; padding: 6rem 0 5.5rem; }
   .qe-meta { justify-content: center; }
 }
 
+/* ── 首頁：2027 命盤歌入口 ── */
+section.song-entry { background: var(--ink); padding: 5rem 0; overflow: hidden; }
+.song-entry .container { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 4rem; align-items: center; max-width: 1040px; }
+.se-pic { display: block; border: 1px solid var(--champagne); padding: 10px; border-radius: 6px; }
+.se-pic img { display: block; width: 100%; aspect-ratio: 6 / 7; object-fit: cover; object-position: 50% 88%; border-radius: 3px; }
+.se-text h2 { color: var(--mist); font-size: clamp(1.8rem, 3.2vw, 2.5rem); line-height: 1.4; margin-bottom: 1.2rem; }
+.se-text .qe-eyebrow span { color: var(--sand); font-size: 1rem; letter-spacing: 0.1em; }
+.se-text h2 span { display: inline-block; }
+.se-text p { color: rgba(245, 241, 234, 0.86); margin-bottom: 1.3rem; }
+@media (max-width: 760px) {
+  section.song-entry { padding: 3.5rem 0; }
+  .song-entry .container { grid-template-columns: 1fr; gap: 2rem; }
+  .se-text { text-align: center; }
+  .se-text .qe-line { margin-left: auto; margin-right: auto; }
+  .se-text .qe-meta { justify-content: center; }
+}
+
 /* ── 浮動 LINE 按鈕（line-float.js 產生）── */
 .line-fab {
   position: fixed;
