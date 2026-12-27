@@ -100,8 +100,8 @@ footer{padding:26px 0 40px;text-align:center;font-size:15px;color:#a5a49f}footer
 <h3 class="sub" id="s1"></h3><ul id="cast"></ul>
 <h3 class="sub" id="s2"></h3><p class="lead">一首歌唱不完十四個人，所以先唱你最想知道的，還有今年變化最大的。這幾位寫在報告裡。</p><ul id="cast2"></ul><a class="btn line" id="castlink" target="_blank" rel="noopener">聽十四個人的故事</a></div></section>
 <section id="keep"><div class="w"><h2>把它留在身邊</h2><p class="till">最晚<span id="till"></span>，請把影片和報告存到手機裡。過了這一天，這一頁就會收起來。</p><div class="two">
-  <div><h3 id="kt"></h3><a class="btn" id="dv">存下影片</a><details><summary>iPhone 怎麼存到相簿</summary><p>按下「存下影片」，選「下載」。打開「檔案」App 的「下載項目」，點開影片，按左下角的分享，再選「儲存影片」。</p></details><details><summary>安卓手機怎麼找</summary><p>按下「存下影片」後，打開「檔案」或「下載」，就會看到影片。</p></details></div>
-  <div><h3>2027 流年報告</h3><a class="btn" id="dp">存下報告</a><p>存下來是 PDF，一共 <span id="pn"></span> 頁，想印出來也可以。</p></div></div></div></section>
+  <div><h3 id="kt"></h3><button class="btn" id="sv" hidden>存到相簿</button><p id="svp" role="status" hidden></p><a class="btn" id="dv">存下影片</a><p id="dvp"></p></div>
+  <div><h3>2027 流年報告</h3><button class="btn" id="sp" hidden>存下報告</button><a class="btn" id="dp">存下報告</a><p id="dpp" role="status" hidden></p><p>存下來是 PDF，一共 <span id="pn"></span> 頁，想印出來也可以。</p></div></div></div></section>
 <section id="pass"><div class="w"><img src="images/guests.jpg" alt="命盤裡的人物站在敞開的門前" loading="lazy"><div><h2>你有想到誰嗎？</h2><p>也許有個朋友，也會想聽聽自己的 2027。傳給他，讓他看看這扇門。</p><p>朋友會看到命盤歌的介紹。你的歌和報告，只有你看得到。</p><div class="pass-b"><a class="btn" id="pass-line" target="_blank" rel="noopener">用 LINE 傳</a><button class="btn line" id="pass-copy" type="button">複製文字和連結</button></div><p id="pass-ok" role="status"></p></div></div></section>
 <section id="bye"><h2 id="bh"></h2><p>聽完有什麼感覺，很想聽你說。</p><a class="btn" id="tell" target="_blank" rel="noopener">跟 Molly 說說</a><p class="isle">還想逛逛？<a href="https://molly0318.github.io/key-essence/island/" target="_blank" rel="noopener">去本質之島走走</a></p></section>
 <footer><p>鑰．本質 Key Essence</p><p>這一頁是<span id="fn"></span>專屬的，連結請留給自己。</p></footer>
@@ -120,6 +120,29 @@ const NAME='紫微 天機 太陽 武曲 天同 廉貞 天府 太陰 貪狼 巨�
 const TAG={7:['今年化祿','有好處'],4:['今年化權','有力量'],1:['今年化科','被看見'],9:['今年化忌','最在意']}; // 2027 流年四化，每個人都一樣；不放本命四化（Molly 2026-12-27）
 const HAN='零一二三四五六七八九十',han=n=>n<=10?HAN[n]:'十'+HAN[n-10];
 function stop(h,p,b){$('gate').hidden=true;$('closed').hidden=false;document.body.classList.remove('shut');$('ch').innerHTML=h;T('cp',p);$('tell2').href=line('Molly，');if(b){const a=document.createElement('a');a.className='btn line';a.href=b[1];a.textContent=b[0];$('tell2').after(a)}}
+// 存檔方式依手機分開：iPhone 跳出分享選單選「儲存影片」；安卓、電腦照舊直接下載
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),AND=/Android|HarmonyOS|OpenHarmony/i.test(navigator.userAgent);
+function saver(d,vid){
+  const more='按下後會換一個畫面。請按「更多⋯」，往下滑，再按「儲存影片」。',old=()=>{$('sv').hidden=$('svp').hidden=true;$('dv').className='btn';T('dv','存下影片');T('dvp',more)};
+  if(AND)T('dvp','按下後會直接下載。打開「檔案」或「下載」，就會看到影片。');
+  if(!IOS)return;
+  $('dpp').hidden=false;T('dpp','按下後會換一個畫面。請按「更多⋯」，再按「儲存到檔案」。');
+  if(!vid&&navigator.canShare)report(d);
+  if(vid||!d.play||!navigator.canShare)return old();
+  let f=null;const b=$('sv'),p=$('svp');b.hidden=p.hidden=false;b.disabled=true;b.style.opacity=.55;T('sv','影片準備中');T('svp','準備好以後，按鈕會變成「存到相簿」。');
+  $('dv').className='';$('dv').style.cssText='display:inline-block;padding:10px 0;color:inherit;text-decoration:underline';T('dv','想存畫質最高的原檔');T('dvp',more);
+  window.noVideo=old;
+  window.gotVideo=x=>{if(!navigator.canShare({files:[x]}))return old();f=x;b.disabled=false;b.style.opacity=1;T('sv','存到相簿');T('svp','按下後，在跳出來的選單往下滑，選「儲存影片」。')};
+  b.onclick=async()=>{if(!f)return;try{await navigator.share({files:[f]});T('svp','如果選了「儲存影片」，打開「照片」就會看到。')}catch(e){if(e.name==='AbortError')T('svp','還沒有存。再按一次，往下滑，選「儲存影片」。');else{old();window.saveErr=e.name}}TESTLINE()}}
+// 報告：先把 PDF 拿進手機，按下去就跳出分享選單，選「儲存到檔案」。拿不到就退回原本的連結
+async function report(d){
+  const b=$('sp'),a=$('dp'),old=()=>{b.hidden=true;a.hidden=false;T('dpp','按下後會換一個畫面。請按「更多⋯」，再按「儲存到檔案」。')};
+  b.hidden=false;a.hidden=true;b.disabled=true;b.style.opacity=.55;T('sp','報告準備中');T('dpp','準備好以後，按鈕會變成「存下報告」。');
+  let f;for(let k=0;k<3&&!f;k++)try{const r=await fetch('save-report',{method:'POST',body:JSON.stringify({key})});if(!r.ok)throw 0;const x=await r.blob();if(x.size<9999||await x.slice(0,4).text()!=='%PDF')throw 0;f=new File([x],d.name+'-2027流年報告.pdf',{type:'application/pdf'})}catch(_){await new Promise(z=>setTimeout(z,1200))}
+  if(!f||!navigator.canShare({files:[f]}))return old();
+  b.disabled=false;b.style.opacity=1;T('sp','存下報告');T('dpp','按下後，在跳出來的選單往下滑，選「儲存到檔案」，再按「儲存」。');
+  b.onclick=async()=>{try{await navigator.share({files:[f]});T('dpp','如果選了「儲存到檔案」，打開「檔案」App 就會看到。')}catch(e){if(e.name==='AbortError')T('dpp','還沒有存。再按一次，選「儲存到檔案」。');else{old();window.saveErr='報告'+e.name}}TESTLINE()}}
+const TESTLINE=()=>{};
 window.onhashchange=()=>location.reload();
 (async()=>{let r;
   if(!/^[a-f0-9]{32}$/.test(key))return stop('找不到這扇門','連結可能少了一段。請從 LINE 裡的訊息再打開一次。');
@@ -145,11 +168,12 @@ function build(d,end){
     const one=async i=>{for(let k=0;;k++){try{const r=await songCall({action:'clip',key,i});if(!r.ok)throw 0;const s=atob(r.b64),u=new Uint8Array(s.length);for(let j=0;j<s.length;j++)u[j]=s.charCodeAt(j);got[i]=u;done++;if($('pc'))T('pc',Math.round(done/n*100)+'%');return}catch(e){if(k>1)throw e;await new Promise(z=>setTimeout(z,1500*(k+1)))}}};
     const run=async()=>{while(next<n)await one(next++)};
     try{await Promise.all(Array.from({length:8},run));const v=document.createElement('video');v.id='v';v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.poster=pic(d.poster,720);
-      v.onerror=()=>{$('vb').innerHTML=gd};v.src=URL.createObjectURL(new Blob(got,{type:'video/mp4'}));bar(v);if(want&&!$('book').open)v.play().catch(()=>{})}
-    catch(_){$('vb').innerHTML=gd}})();
+      v.onerror=()=>{$('vb').innerHTML=gd};v.src=URL.createObjectURL(new Blob(got,{type:'video/mp4'}));bar(v);window.gotVideo&&gotVideo(new File(got,d.title+'.mp4',{type:'video/mp4'}));if(want&&!$('book').open)v.play().catch(()=>{})}
+    catch(_){$('vb').innerHTML=gd;window.noVideo&&noVideo()}})();
   $('tp').innerHTML=d.tips.map(t=>`<li><img src="${E(pic(t[0],700))}" data-id="${E(t[0])}" alt="" style="--y:${E(t[1])}"><span>${E(t[2])}</span><b>${E(t[3])}</b></li>`).join('');
   $('cv').dataset.id=d.pages[0];$('cv').src=pic(d.pages[0],900);
   $('dv').href=file(d.video);$('dp').href=file(d.pdf);if(vid){$('dv').download=d.title+'.mp4';$('dp').download=d.name+'-2027流年報告.pdf'}
+  saver(d,vid);
   $('castlink').href='cast.html#'+key;$('tell').href=line(`我看完〈${d.title}〉了，`);
   $('toc').innerHTML=d.toc.map(t=>`<li><button data-p="${+t[1]}">${E(t[0])}<span>第 ${+t[1]} 頁</span></button></li>`).join('');
   const card=c=>{const n=c[0],t=TAG[n];return`<li><button data-p="${+c[4]}" aria-label="${NAME[n]}，翻到報告第 ${+c[4]} 頁"><div style="--c:${COL[n]}"><img src="images/star${n2(n)}.webp" alt="" loading="lazy">${t?`<u class="now"><b>${t[0]}</b>${t[1]}</u>`:''}</div><strong>${NAME[n]}</strong><em>${E(c[1])}</em><b>${/的你$/.test(c[2])?'':'今年｜'}${E(c[2])}</b><small>${E(c[3])}</small></button></li>`};
