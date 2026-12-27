@@ -70,7 +70,7 @@ a,button{font:inherit}:focus-visible{outline:3px solid #C7AD7A;outline-offset:3p
 #keep .till{color:#ddc89e;font-weight:500}
 #bye{position:relative;text-align:center;padding:100px 22px 90px;overflow:hidden;background:#010b3a var(--self) 50% 100%/auto 78% no-repeat;min-height:960px}
 #bye:after{content:"";position:absolute;left:0;right:0;bottom:0;height:200px;background:linear-gradient(transparent,#0b1024)}#bye .btn{margin-top:26px}
-#gate.wait #push,#gate.wait .snd{visibility:hidden}#vb iframe,#vb video{display:block;width:100%;aspect-ratio:9/16;border:0;background:#000;border-radius:8px;box-shadow:0 0 90px rgba(120,150,255,.22)}
+#gate.wait #push,#gate.wait .snd{visibility:hidden}#vb{max-width:max(240px,calc((100vh - 110px)*.5625));max-width:max(240px,calc((100svh - 110px)*.5625))}#vb .frame{position:relative}#vb .big{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:2px solid #ddc89e;background:rgba(5,8,20,.72);cursor:pointer}#vb .big:before{content:;position:absolute;left:32px;top:24px;border:solid transparent;border-width:16px 0 16px 26px;border-left-color:#ddc89e}#vb .frame.on .big{display:none}#vb .ctl{display:flex;align-items:center;gap:10px;margin-top:14px;color:#ddc89e;font-size:15px}#vb .ctl button{min-height:44px;padding:0 12px;border:1px solid #8b7b5b;border-radius:6px;background:none;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}#vb .ctl span{white-space:nowrap;font-variant-numeric:tabular-nums}#vb .ctl input{flex:1;min-width:0;height:44px;margin:0;background:none;accent-color:#ddc89e;cursor:pointer}#load{position:relative;aspect-ratio:9/16;border-radius:8px;overflow:hidden;background:#000}#load img{width:100%;height:100%;object-fit:cover;opacity:.45}#load p{position:absolute;inset:auto 0 12%;margin:0;text-align:center;font-size:18px}#load b{display:block;font-size:30px;margin-top:6px;color:#ddc89e}#vb iframe,#vb video{display:block;width:100%;aspect-ratio:9/16;border:0;background:#000;border-radius:8px;box-shadow:0 0 90px rgba(120,150,255,.22)}
 .isle{position:relative;z-index:1;margin-top:20px}.isle a{color:#ddc89e;text-underline-offset:5px;display:inline-block;padding:10px 2px}
 #closed{min-height:100dvh;display:flex;align-items:center;justify-content:center;text-align:center;padding:60px 22px;background:linear-gradient(rgba(5,6,12,.78),rgba(5,6,12,.6) 50%,rgba(5,6,12,.86)),url(images/my-door.webp) 50% 58%/cover}#closed .btn+.btn{margin-left:10px}#closed h1{font-size:clamp(36px,6vw,64px)}#closed p{color:#f0e6cf}#closed .btn{margin-top:32px}
 footer{padding:26px 0 40px;text-align:center;font-size:15px;color:#a5a49f}footer p{margin:0}
@@ -131,7 +131,21 @@ function build(d,end){
   const PAGES=d.pages.length,css=document.documentElement.style;css.setProperty('--open',`url("${pic(d.open,1400)}")`);css.setProperty('--self',`url("${pic(d.self,1200)}")`);
   document.title=`${d.name}的 2027｜${d.title}`;T('nm',d.name);T('gt',d.gate);T('tt',d.title);T('intro',d.intro);$('quote').innerHTML=d.quote.map(E).join('<br>');T('kt',`〈${d.title}〉影片`);T('pn',PAGES);T('bh',d.bye);T('fn',d.name);
   if(end){const[y,m,n]=end.split('-').map(Number);T('till',` ${y} 年 ${m} 月 ${n} 日`)}else T('till','交件後第 30 天');
-  const vid=local(d.video);$('vb').innerHTML=vid?`<video id="v" src="${E(d.video)}" poster="${E(pic(d.poster,720))}" controls playsinline preload="metadata"></video>`:`<iframe title="${E(d.title)}" src="https://drive.google.com/file/d/${E(d.video)}/preview" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>`;
+  const vid=local(d.video),gd=`<iframe title="${E(d.title)}" src="https://drive.google.com/file/d/${E(d.video)}/preview" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>`;let want=0;$('vb').innerHTML=vid?`<video id="v" src="${E(d.video)}" poster="${E(pic(d.poster,720))}" controls playsinline preload="metadata"></video>`:d.play?`<div id="load"><img src="${E(pic(d.poster,720))}" data-id="${E(d.poster)}" alt=""><p role="status">你的歌正在路上<b id="pc">0%</b></p></div>`:gd;
+  // 控制鈕放在影片下面，影片上不蓋任何東西；只有還沒播、暫停時中間有一個播放鍵
+  const bar=v=>{const f=document.createElement('div');f.className='frame';f.append(v);f.insertAdjacentHTML('beforeend','<button class="big" aria-label="播放影片"></button>');const c=document.createElement('div');c.className='ctl';c.innerHTML='<button class="pp">播放</button><input type="range" min="0" max="1000" value="0" aria-label="影片進度"><span>0:00</span><button class="fs">放大</button>';$('vb').replaceChildren(f,c);
+    const[pp,sk,tm,fs]=c.children,ms=t=>Math.floor(t/60)+':'+n2(Math.floor(t%60)),go=()=>v.paused?v.play().catch(()=>{}):v.pause(),up=()=>{f.classList.toggle('on',!v.paused);pp.textContent=v.paused?'播放':'暫停'};
+    v.onclick=f.querySelector('.big').onclick=pp.onclick=go;v.onplay=v.onpause=v.onended=up;
+    v.ontimeupdate=v.onloadedmetadata=()=>{if(!v.duration)return;if(!sk.matches(':active'))sk.value=v.currentTime/v.duration*1000;sk.style.setProperty('--p',v.currentTime/v.duration*100+'%');tm.textContent=ms(v.currentTime)+' / '+ms(v.duration)};
+    sk.oninput=()=>{if(v.duration)v.currentTime=sk.value/1000*v.duration};
+    fs.onclick=()=>{if(v.requestFullscreen)v.requestFullscreen().catch(()=>{});else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()}};
+  // 影片分段向後台拿，合起來用自己的播放器播；拿不到就改用 Google 播放器
+  if(!vid&&d.play)(async()=>{const n=d.play.length,got=Array(n);let next=0,done=0;
+    const one=async i=>{for(let k=0;;k++){try{const r=await songCall({action:'clip',key,i});if(!r.ok)throw 0;const s=atob(r.b64),u=new Uint8Array(s.length);for(let j=0;j<s.length;j++)u[j]=s.charCodeAt(j);got[i]=u;done++;if($('pc'))T('pc',Math.round(done/n*100)+'%');return}catch(e){if(k>1)throw e;await new Promise(z=>setTimeout(z,1500*(k+1)))}}};
+    const run=async()=>{while(next<n)await one(next++)};
+    try{await Promise.all(Array.from({length:8},run));const v=document.createElement('video');v.id='v';v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.poster=pic(d.poster,720);
+      v.onerror=()=>{$('vb').innerHTML=gd};v.src=URL.createObjectURL(new Blob(got,{type:'video/mp4'}));bar(v);if(want&&!$('book').open)v.play().catch(()=>{})}
+    catch(_){$('vb').innerHTML=gd}})();
   $('tp').innerHTML=d.tips.map(t=>`<li><img src="${E(pic(t[0],700))}" data-id="${E(t[0])}" alt="" style="--y:${E(t[1])}"><span>${E(t[2])}</span><b>${E(t[3])}</b></li>`).join('');
   $('cv').dataset.id=d.pages[0];$('cv').src=pic(d.pages[0],900);
   $('dv').href=file(d.video);$('dp').href=file(d.pdf);if(vid){$('dv').download=d.title+'.mp4';$('dp').download=d.name+'-2027流年報告.pdf'}
@@ -142,10 +156,10 @@ function build(d,end){
   $('pages').innerHTML=d.pages.map((x,i)=>`<img ${i?'loading="lazy" ':''}src="${E(pic(x,1400))}" data-id="${E(x)}" width="1075" height="1521" style="height:auto" alt="報告第 ${i+1} 頁">`).join('');
   const door=new Audio('door.mp3');door.preload='auto';window.door=door;
   $('push').onclick=()=>{door.play().catch(()=>{});$('gate').classList.add('open');document.body.classList.remove('shut');$('rest').hidden=false;setTimeout(()=>$('playit').focus({preventScroll:true}),2600)};
-  $('playit').onclick=()=>{door.pause();$('mv').scrollIntoView();if(vid)$('v').play().catch(()=>{})};
+  $('playit').onclick=()=>{door.pause();$('vb').scrollIntoView({block:'center'});want=1;if($('v'))$('v').play().catch(()=>{})};
   const pg=()=>{const y=$('pages').scrollTop+$('pages').clientHeight/3;let k=1;[...$('pages').children].forEach((m,i)=>{if(m.offsetTop-$('pages').offsetTop<=y)k=i+1});return k};
   const to=k=>{const m=$('pages').children[k-1];$('pages').scrollTop=m.offsetTop-$('pages').offsetTop;T('no',`${k}／${PAGES}`)};
-  const hush=()=>{if(vid)$('v').pause();else{const f=$('vb').firstChild;if(window.touched)f.src=f.src}};
+  const hush=()=>{want=0;if($('v'))$('v').pause();else{const f=$('vb').firstChild;if(window.touched&&f.src)f.src=f.src}};
   addEventListener('blur',()=>{if(document.activeElement===$('vb').firstChild)window.touched=1});
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{hush();$('book').showModal();to(+b.dataset.p)});
   $('pages').onscroll=()=>T('no',`${pg()}／${PAGES}`);
