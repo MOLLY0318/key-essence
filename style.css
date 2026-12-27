@@ -2165,3 +2165,31 @@ section.paper-bg .testi-panel.active::before { /* 一小段紙膠帶 */
 @media (max-width: 640px) {
   section.paper-bg .testi-panel.active { padding: 2.4rem 1.4rem 1.8rem; }
 }
+
+/* ── 頁尾聯絡資料與隱私權頁 ── */
+footer.site-footer .footer-links { flex-wrap: wrap; row-gap: 0.7rem; }
+footer.site-footer .footer-contact { max-width: 720px; margin: 0 auto 1.8rem; padding: 1.5rem 0; border-top: 1px solid rgba(199,173,122,.3); border-bottom: 1px solid rgba(199,173,122,.3); color: var(--mist); font-size: 1rem; line-height: 2; }
+footer.site-footer .footer-contact dl { display: grid; grid-template-columns: auto 1fr; gap: .1rem 1.2rem; width: fit-content; max-width: 100%; margin: 0 auto; text-align: left; }
+footer.site-footer .footer-contact dt { color: var(--champagne); white-space: nowrap; }
+footer.site-footer .footer-contact dd { margin: 0; overflow-wrap: anywhere; }
+footer.site-footer .footer-contact a { color: var(--mist); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(199,173,122,.6); }
+footer.site-footer .footer-policy { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 1.8rem; margin-bottom: 1.6rem; font-size: .9rem; }
+footer.site-footer .footer-policy a { color: var(--champagne); }
+footer.site-footer.is-new .footer-meta { color: #9FACB0; font-size: .8rem; line-height: 1.8; }
+.policy { max-width: 760px; margin: 0 auto; padding: 0 1.5rem; color: var(--umber); font-size: 1.05rem; line-height: 1.95; }
+.policy h2 { font-family: 'Noto Serif TC','Songti TC',serif; font-weight: 700; color: var(--deep); font-size: 1.4rem; margin: 3rem 0 .9rem; line-height: 1.5; }
+.policy h2:first-of-type { margin-top: 2.4rem; }
+.policy p { margin: 0 0 1rem; }
+.policy ul { margin: 0 0 1rem; padding-left: 1.3em; list-style: disc; }
+.policy li { margin-bottom: .45rem; }
+.policy a { color: #7A5F38; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.policy table { width: 100%; border-collapse: collapse; margin: .4rem 0 1.4rem; font-size: 1rem; }
+.policy th { text-align: left; color: var(--deep); border-bottom: 2px solid var(--brass); padding: .6rem .8rem .6rem 0; }
+.policy td { vertical-align: top; border-bottom: 1px solid var(--sand); padding: .8rem .8rem .8rem 0; }
+.policy td:first-child { font-weight: 700; color: var(--deep); width: 30%; }
+@media (max-width: 640px) {
+  .policy table, .policy tbody, .policy tr, .policy td { display: block; width: 100% !important; }
+  .policy thead { display: none; }
+  .policy td { border: 0; padding: .1rem 0; }
+  .policy tr { border-bottom: 1px solid var(--sand); padding: .8rem 0; }
+}
