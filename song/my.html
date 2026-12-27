@@ -81,7 +81,7 @@ footer{padding:26px 0 40px;text-align:center;font-size:15px;color:#a5a49f}footer
 
 @media(max-width:820px){#who u,#who u b{font-size:13px}#who u{gap:5px}#mv{padding:56px 0 72px}#mv .w,#rep .w,#keep .two{grid-template-columns:1fr;gap:36px}#vb{width:min(340px,100%);margin:auto}#tips ol{grid-template-columns:1fr 1fr;gap:32px 16px}#tips li b{font-size:21px}#rep{padding:68px 0}#who ul{grid-template-columns:1fr 1fr!important}#who li div{height:220px}#who .btn,#rep .btn{width:100%}#bye{min-height:820px;padding-top:76px;background-size:auto 72%}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important;scroll-behavior:auto!important}}
-</style></head>
+#pass{padding:92px 0;background:#F9F4EB;color:#1b2340}#pass .w{display:grid;grid-template-columns:.8fr 1fr;gap:64px;align-items:center}#pass img{width:100%;aspect-ratio:5/6;object-fit:cover;object-position:50% 82%;display:block;border-radius:8px;box-shadow:0 18px 50px rgba(17,24,50,.28)}#pass h2{color:#1b2340}#pass .btn{background:#1b2340;border-color:#1b2340;color:#F9F4EB}#pass .btn.line{background:none;color:#1b2340}#pass .pass-b{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}#pass-ok{min-height:1.8em;margin-top:10px}@media(max-width:820px){#pass{padding:68px 0}#pass .w{grid-template-columns:1fr;gap:28px}#pass img{aspect-ratio:10/11;object-position:50% 76%}#pass .btn{width:100%}}</style></head>
 <body class="shut">
 <section id="gate" class="wait">
   <div class="in"></div><div class="leaf l"><i></i></div><div class="leaf r"><i></i></div><div class="seam"></div>
@@ -102,6 +102,7 @@ footer{padding:26px 0 40px;text-align:center;font-size:15px;color:#a5a49f}footer
 <section id="keep"><div class="w"><h2>把它留在身邊</h2><p class="till">最晚<span id="till"></span>，請把影片和報告存到手機裡。過了這一天，這一頁就會收起來。</p><div class="two">
   <div><h3 id="kt"></h3><a class="btn" id="dv">存下影片</a><details><summary>iPhone 怎麼存到相簿</summary><p>按下「存下影片」，選「下載」。打開「檔案」App 的「下載項目」，點開影片，按左下角的分享，再選「儲存影片」。</p></details><details><summary>安卓手機怎麼找</summary><p>按下「存下影片」後，打開「檔案」或「下載」，就會看到影片。</p></details></div>
   <div><h3>2027 流年報告</h3><a class="btn" id="dp">存下報告</a><p>存下來是 PDF，一共 <span id="pn"></span> 頁，想印出來也可以。</p></div></div></div></section>
+<section id="pass"><div class="w"><img src="images/guests.jpg" alt="命盤裡的人物站在敞開的門前" loading="lazy"><div><h2>你有想到誰嗎？</h2><p>也許有個朋友，也會想聽聽自己的 2027。傳給他，讓他看看這扇門。</p><p>朋友會看到命盤歌的介紹。你的歌和報告，只有你看得到。</p><div class="pass-b"><a class="btn" id="pass-line" target="_blank" rel="noopener">用 LINE 傳</a><button class="btn line" id="pass-copy" type="button">複製文字和連結</button></div><p id="pass-ok" role="status"></p></div></div></section>
 <section id="bye"><h2 id="bh"></h2><p>聽完有什麼感覺，很想聽你說。</p><a class="btn" id="tell" target="_blank" rel="noopener">跟 Molly 說說</a><p class="isle">還想逛逛？<a href="https://molly0318.github.io/key-essence/island/" target="_blank" rel="noopener">去本質之島走走</a></p></section>
 <footer><p>鑰．本質 Key Essence</p><p>這一頁是<span id="fn"></span>專屬的，連結請留給自己。</p></footer>
 </main>
@@ -166,4 +167,9 @@ function build(d,end){
   $('zoom').onclick=()=>{const k=pg(),b=$('pages').classList.toggle('big');T('zoom',b?'縮回來':'字放大');to(k);$('pages').scrollLeft=0};
   $('shut').onclick=()=>$('book').close();
   $('gate').classList.remove('wait')}
+
+// 傳給朋友：手機開 LINE 選朋友，電腦開 LINE 的分享頁
+(()=>{const U='https://molly0318.github.io/key-essence/song/',M='我收到一首照我的命盤寫的歌，唱的是我的 2027。你也可以來看看：',t=document.getElementById('pass-line'),c=document.getElementById('pass-copy'),s=document.getElementById('pass-ok');
+t.href=/Android|iPhone|iPad|Mobile/.test(navigator.userAgent)?'https://line.me/R/share?text='+encodeURIComponent(M+'\n'+U):'https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(U)+'&text='+encodeURIComponent(M);
+c.onclick=async()=>{let ok=1;try{await navigator.clipboard.writeText(M+'\n'+U)}catch(_){const x=document.createElement('textarea');x.value=M+'\n'+U;document.body.append(x);x.select();ok=document.execCommand('copy');x.remove()}s.textContent=ok?'複製好了，貼給朋友就可以。':'沒有複製成功，請改按「用 LINE 傳」。'}})();
 </script></body></html>
