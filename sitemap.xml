@@ -88,4 +88,8 @@
     <loc>https://molly0318.github.io/key-essence/island/</loc>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://molly0318.github.io/key-essence/privacy.html</loc>
+    <priority>0.3</priority>
+  </url>
 </urlset>
