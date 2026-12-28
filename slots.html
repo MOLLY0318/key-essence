@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>可預約時段｜鑰．本質 Key Essence</title>
-<meta name="description" content="看 Molly 接下來可以預約的時段，選好時間後用 LINE 傳給我確認。精油側寫、人類圖、生命靈數陪伴會談，或 2027 流年諮詢，線上或桃園工作室。">
+<meta name="description" content="看 Molly 接下來可以預約的時段，選好時間後用 LINE 傳給我確認。精油側寫、人類圖，或 2027 真人一對一流年諮詢，線上或桃園工作室。">
 <link rel="canonical" href="https://molly0318.github.io/key-essence/slots.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="鑰．本質 Key Essence">
@@ -140,15 +140,11 @@ html.is-desktop .confirm .qr { display: flex; }
         <h2>想做哪一種</h2>
         <div class="pick" id="servicePick"></div>
         <div class="items" id="itemPick" hidden>
-          <p>想看哪幾項？勾幾項就是幾項的方案</p>
-          <label><input type="checkbox" name="item" value="精油側寫">精油側寫</label>
-          <label><input type="checkbox" name="item" value="人類圖">人類圖</label>
-          <label><input type="checkbox" name="item" value="生命靈數">生命靈數</label>
-          <div class="extra" id="extraPick" hidden>
+          <div id="extraPick">
             <p>也想一起看家人或伴侶的人類圖嗎？每多一位，多 30 分鐘</p>
-            <label><input type="radio" name="extraCount" value="0" checked>不用</label>
-            <label><input type="radio" name="extraCount" value="1">1 位</label>
-            <label><input type="radio" name="extraCount" value="2">2 位</label>
+            <label style="margin-right:1.1rem;"><input type="radio" name="extraCount" value="0" checked>不用</label>
+            <label style="margin-right:1.1rem;"><input type="radio" name="extraCount" value="1">1 位</label>
+            <label style="margin-right:1.1rem;"><input type="radio" name="extraCount" value="2">2 位</label>
           </div>
           <p class="item-plan" id="itemPlan"></p>
         </div>
@@ -293,26 +289,23 @@ html.is-desktop .confirm .qr { display: flex; }
 <script>document.write('<script src="booking-slots.js?t=' + Date.now() + '"><\/script>');</script>
 <script>
 (function () {
-  // 畫面上的服務；陪伴會談勾幾項，就對應私人行事曆的 one／two／three
+  // 畫面上的服務；精油側寫＋人類圖固定兩個一起，1.5 小時起（2026-12-28 Molly：生命靈數併入流年諮詢，極致五感重置停做）
   var SERVICES = [
-    { id: 'talk',  name: '陪伴會談', time: '1～2 小時', price: 'NT$1,600 起', desc: '精油側寫、人類圖、生命靈數，選一項到三項', modes: ['online', 'studio'] },
-    { id: 'rel',   name: '人類圖・看你們之間的關係', time: '1.5～2 小時', price: 'NT$2,400 起', desc: '你和伴侶、父母或孩子，把兩到三個人的人類圖放在一起，看見彼此怎麼相處', modes: ['online', 'studio'] },
+    { id: 'talk',  name: '精油側寫＋人類圖', time: '1.5 小時', price: 'NT$2,400', desc: '人類圖看你天生怎麼運作，精油側寫看見你此刻的狀態，兩個放在一起看', modes: ['online', 'studio'] },
     { id: 'year',  name: '真人一對一流年諮詢', time: '1.5 小時', price: 'NT$2,400', desc: '用生命靈數看你 2027 的主題，再用紫微斗數看事情會落在生活的哪一格，附一份流年報告', modes: ['online', 'studio'] },
-    { id: 'sound', name: '聲灸小憩・森林的回聲', time: '45 分鐘', price: 'NT$1,280', desc: '躺著聽銅缽和自然的聲音，單純放鬆', modes: ['studio'] },
-    { id: 'reset', name: '極致五感重置', time: '120 分鐘', price: 'NT$3,600', desc: '精油側寫＋聲灸，現場親手調一瓶 5ml 滾珠油帶走', modes: ['studio'] }
+    { id: 'rel',   name: '人類圖・看你們之間的關係', time: '1.5～2 小時', price: 'NT$2,400 起', desc: '你和伴侶、父母或孩子，把兩到三個人的人類圖放在一起，看見彼此怎麼相處', modes: ['online', 'studio'] },
+    { id: 'sound', name: '聲灸小憩・森林的回聲', time: '45 分鐘', price: 'NT$1,680', desc: '躺著聽銅缽和自然的聲音，單純放鬆', modes: ['studio'] }
   ];
-  // 陪伴會談：第一項 1 小時，之後每多一項、或人類圖每多看一個人，加 30 分鐘、NT$800
-  var TALK_NAME = { 1: '陪伴會談・選 1 項', 2: '陪伴會談・選 2 項', 3: '陪伴會談・三項統合' };
-  var KEY_BY_MIN = { 60: 'one', 90: 'two', 120: 'three', 150: 'd150', 180: 'd180' };
+  // 精油側寫＋人類圖 1.5 小時，人類圖每多看一個人，加 30 分鐘、NT$800
+  var KEY_BY_MIN = { 90: 'two', 120: 'three', 150: 'd150' };
   function fmtLen(m) { return m % 60 ? (m / 60).toFixed(1) + ' 小時' : (m / 60) + ' 小時'; }
   function fmtPrice(m) { return 'NT$' + (m / 30 * 800).toLocaleString('en-US'); }
   function talkPlan() {
-    var n = Math.max(1, items().length), k = extraCount(), min = 60 + 30 * (n - 1) + 30 * k;
-    return { key: KEY_BY_MIN[min], name: TALK_NAME[n] + (k ? '＋加看 ' + k + ' 位人類圖' : ''), time: fmtLen(min),
-      price: fmtPrice(min) + (n === 3 ? '，送個人生命靈數解讀書' : '') };
+    var k = extraCount(), min = 90 + 30 * k;
+    return { key: KEY_BY_MIN[min], name: '精油側寫＋人類圖' + (k ? '＋加看 ' + k + ' 位人類圖' : ''), time: fmtLen(min),
+      price: fmtPrice(min) };
   }
   function extraCount() {
-    if (items().indexOf('人類圖') < 0) return 0;
     var r = document.querySelector('input[name="extraCount"]:checked'); return r ? +r.value : 0;
   }
   // 關係人類圖：加看 1 位＝兩張圖 1.5 小時，2 位＝三張圖 2 小時（長度同 two／three；2026-11-27 Molly 改價）
@@ -329,7 +322,7 @@ html.is-desktop .confirm .qr { display: flex; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function fmtDate(d) { var x = new Date(d + 'T12:00:00Z'); return (x.getUTCMonth() + 1) + '/' + x.getUTCDate() + '（' + WEEK[x.getUTCDay()] + '）'; }
   function svc(id) { return SERVICES.filter(function (s) { return s.id === id; })[0]; }
-  function items() { return [].slice.call(document.querySelectorAll('input[name="item"]:checked')).map(function (i) { return i.value; }); }
+  function items() { return ['精油側寫', '人類圖']; }
   // 對應 booking-slots.js 裡的服務代號
   function relCount() { var r = document.querySelector('input[name="relCount"]:checked'); return r ? +r.value : 1; }
   function slotKey() { return service === 'talk' ? talkPlan().key : service === 'rel' ? REL[relCount()].key : service === 'year' ? 'two' : service; }
@@ -337,15 +330,15 @@ html.is-desktop .confirm .qr { display: flex; }
   function serviceLine() {
     if (service === 'rel') { var rp = REL[relCount()]; return rp.name + '（' + rp.time + '）'; }
     if (service !== 'talk') { var s = svc(service); return s.name + '（' + s.time + '）'; }
-    var p = talkPlan(), its = items();
-    return p.name + '（' + p.time + '）' + (its.length ? '：' + its.join('、') : '');
+    var p = talkPlan();
+    return p.name + '（' + p.time + '）';
   }
   // 以台灣時間計算，距離現在不到 leadHours 的時段不顯示
   function bookable(date, t) { return new Date(date + 'T' + t + ':00+08:00').getTime() >= Date.now() + (data.leadHours || 24) * 3600e3; }
 
   function renderServices() {
     var box = $('servicePick'); box.textContent = '';
-    // 只列出這個地點做得到的服務：線上＝陪伴會談、關係人類圖；工作室＝全部（2026-11-10 Molly 決定）
+    // 只列出這個地點做得到的服務：線上＝精油側寫＋人類圖、關係人類圖、流年諮詢；工作室＝全部（2026-11-10 Molly 決定）
     SERVICES.filter(function (s) { return s.modes.indexOf(mode) >= 0; }).forEach(function (s) {
       var l = el('label');
       var i = el('input'); i.type = 'radio'; i.name = 'service'; i.value = s.id; i.checked = s.id === service;
@@ -365,14 +358,13 @@ html.is-desktop .confirm .qr { display: flex; }
 
   function syncItems() {
     $('itemPick').hidden = service !== 'talk';
-    $('extraPick').hidden = items().indexOf('人類圖') < 0;
     $('relPick').hidden = service !== 'rel';
     var rp = REL[relCount()];
     $('relPlan').textContent = '→ ' + rp.time + '，' + rp.price;
-    var n = items().length, p = talkPlan();
-    $('itemPlan').textContent = n ? '→ ' + p.name + '，' + p.time + '，' + p.price : '還沒勾的話，先用 1 小時的時段幫你找時間';
+    var p = talkPlan();
+    $('itemPlan').textContent = '→ ' + p.name + '，' + p.time + '，' + p.price;
   }
-  document.querySelectorAll('input[name="item"], input[name="relCount"], input[name="extraCount"]').forEach(function (c) {
+  document.querySelectorAll('input[name="relCount"], input[name="extraCount"]').forEach(function (c) {
     c.addEventListener('change', function () { picked = null; syncItems(); renderDays(); });
   });
 
@@ -423,7 +415,7 @@ html.is-desktop .confirm .qr { display: flex; }
     renderConfirm();
   }
 
-  // 人類圖、生命靈數需要的資料：勾了才出現
+  // 人類圖需要的資料：勾了才出現
   function needs() {
     var its = service === 'talk' ? items() : [];
     var rel = service === 'rel' ? relCount() : service === 'talk' ? extraCount() : 0;
@@ -522,12 +514,6 @@ html.is-desktop .confirm .qr { display: flex; }
   // 公開行程（見面會、特約）改放在 activities.html，預約頁只顯示可預約時段（2026-11-08 Molly 決定）
 
   // 從其他頁面帶進來：slots.html?pick=oil,hd 會先勾好精油側寫＋人類圖
-  var PICK = { oil: '精油側寫', hd: '人類圖', num: '生命靈數' };
-  (new URLSearchParams(location.search).get('pick') || '').split(',').forEach(function (p) {
-    var box = PICK[p] && document.querySelector('input[name="item"][value="' + PICK[p] + '"]');
-    if (box) box.checked = true;
-  });
-
   // slots.html?pick=year 直接選好流年諮詢
   if (new URLSearchParams(location.search).get('pick') === 'year') service = 'year';
 
