@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>可預約時段｜鑰．本質 Key Essence</title>
-<meta name="description" content="看 Molly 接下來可以預約的時段，選好時間後用 LINE 傳給我確認。精油側寫、人類圖、生命靈數陪伴會談，線上或桃園工作室。">
+<meta name="description" content="看 Molly 接下來可以預約的時段，選好時間後用 LINE 傳給我確認。精油側寫、人類圖、生命靈數陪伴會談，或 2027 流年諮詢，線上或桃園工作室。">
 <link rel="canonical" href="https://molly0318.github.io/key-essence/slots.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="鑰．本質 Key Essence">
@@ -175,10 +175,23 @@ html.is-desktop .confirm .qr { display: flex; }
             <label>出生年月日（國曆）<input id="iBirth" type="date" required></label>
           </div>
           <div class="info-group" id="gHD" hidden>
-            <p class="info-head">人類圖需要</p>
+            <p class="info-head" id="hdHead">人類圖需要</p>
             <label>出生時間<input id="iBirthTime" type="text" placeholder="例如 14:30，盡量準到幾點幾分"></label>
             <p class="info-tip">可以查媽媽手冊或出生證明。真的查不到也沒關係，寫「大約下午」，我們再討論。</p>
             <label>出生地點<input id="iBirthPlace" type="text" placeholder="例如 台北市"></label>
+          </div>
+          <div class="info-group" id="gYear" hidden>
+            <fieldset>
+              <legend>性別（排紫微命盤需要用到）</legend>
+              <label class="inline"><input type="radio" name="gender" value="女">女</label>
+              <label class="inline"><input type="radio" name="gender" value="男">男</label>
+            </fieldset>
+            <fieldset>
+              <legend>有沒有買過 2027 命盤歌？</legend>
+              <label class="inline"><input type="radio" name="hasSong" value="沒有">沒有</label>
+              <label class="inline"><input type="radio" name="hasSong" value="有">有</label>
+            </fieldset>
+            <p class="info-tip" id="songNote" hidden>買過命盤歌，折抵 NT$300，付 NT$2,100。報告就用你手上那一份，不會再出第二份。</p>
           </div>
           <div class="info-group" id="gRel" hidden>
             <p class="info-head">想一起看的人</p>
@@ -284,6 +297,7 @@ html.is-desktop .confirm .qr { display: flex; }
   var SERVICES = [
     { id: 'talk',  name: '陪伴會談', time: '1～2 小時', price: 'NT$1,600 起', desc: '精油側寫、人類圖、生命靈數，選一項到三項', modes: ['online', 'studio'] },
     { id: 'rel',   name: '人類圖・看你們之間的關係', time: '1.5～2 小時', price: 'NT$2,400 起', desc: '你和伴侶、父母或孩子，把兩到三個人的人類圖放在一起，看見彼此怎麼相處', modes: ['online', 'studio'] },
+    { id: 'year',  name: '真人一對一流年諮詢', time: '1.5 小時', price: 'NT$2,400', desc: '用生命靈數看你 2027 的主題，再用紫微斗數看事情會落在生活的哪一格，附一份流年報告', modes: ['online', 'studio'] },
     { id: 'sound', name: '聲灸小憩・森林的回聲', time: '45 分鐘', price: 'NT$1,280', desc: '躺著聽銅缽和自然的聲音，單純放鬆', modes: ['studio'] },
     { id: 'reset', name: '極致五感重置', time: '120 分鐘', price: 'NT$3,600', desc: '精油側寫＋聲灸，現場親手調一瓶 5ml 滾珠油帶走', modes: ['studio'] }
   ];
@@ -318,7 +332,7 @@ html.is-desktop .confirm .qr { display: flex; }
   function items() { return [].slice.call(document.querySelectorAll('input[name="item"]:checked')).map(function (i) { return i.value; }); }
   // 對應 booking-slots.js 裡的服務代號
   function relCount() { var r = document.querySelector('input[name="relCount"]:checked'); return r ? +r.value : 1; }
-  function slotKey() { return service === 'talk' ? talkPlan().key : service === 'rel' ? REL[relCount()].key : service; }
+  function slotKey() { return service === 'talk' ? talkPlan().key : service === 'rel' ? REL[relCount()].key : service === 'year' ? 'two' : service; }
   // 訊息裡的服務名稱與長度
   function serviceLine() {
     if (service === 'rel') { var rp = REL[relCount()]; return rp.name + '（' + rp.time + '）'; }
@@ -413,17 +427,21 @@ html.is-desktop .confirm .qr { display: flex; }
   function needs() {
     var its = service === 'talk' ? items() : [];
     var rel = service === 'rel' ? relCount() : service === 'talk' ? extraCount() : 0;
-    return { hd: rel > 0 || its.indexOf('人類圖') >= 0, num: its.indexOf('生命靈數') >= 0, rel: rel };
+    return { hd: rel > 0 || its.indexOf('人類圖') >= 0, num: its.indexOf('生命靈數') >= 0, rel: rel, year: service === 'year' };
   }
   function val(id) { return $(id).value.trim(); }
+  function radio(name) { var r = document.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ''; }
   function renamed() { var r = document.querySelector('input[name="renamed"]:checked'); return r ? r.value : ''; }
   function fmtBirth(v) { var p = v.split('-'); return p.length === 3 ? p[0] + '/' + (+p[1]) + '/' + (+p[2]) : v; }
 
   function syncInfo() {
     var n = needs();
     $('infoStep').hidden = !picked;
-    $('gBirth').hidden = !(n.hd || n.num);
-    $('gHD').hidden = !n.hd;
+    $('gBirth').hidden = !(n.hd || n.num || n.year);
+    $('gHD').hidden = !(n.hd || n.year);
+    $('hdHead').textContent = n.year ? '排紫微命盤需要' : '人類圖需要';
+    $('gYear').hidden = !n.year;
+    $('songNote').hidden = radio('hasSong') !== '有';
     $('gNum').hidden = !n.num;
     $('gRel').hidden = !n.rel;
     $('person2').hidden = n.rel < 2;
@@ -438,10 +456,14 @@ html.is-desktop .confirm .qr { display: flex; }
     var lines = ['我想預約', '日期：' + fmtDate(picked.date) + ' ' + picked.time, '服務：' + serviceLine(), '地點：' + (mode === 'online' ? '線上' : '桃園工作室')];
     lines.push('姓名：' + val('iName')); if (!val('iName')) miss.push('姓名');
     lines.push('電話：' + val('iPhone')); if (!val('iPhone')) miss.push('聯絡電話');
-    if (n.hd || n.num) { lines.push('出生日期（國曆）：' + fmtBirth(val('iBirth'))); if (!val('iBirth')) miss.push('出生年月日'); }
-    if (n.hd) {
+    if (n.hd || n.num || n.year) { lines.push('出生日期（國曆）：' + fmtBirth(val('iBirth'))); if (!val('iBirth')) miss.push('出生年月日'); }
+    if (n.hd || n.year) {
       lines.push('出生時間：' + val('iBirthTime')); if (!val('iBirthTime')) miss.push('出生時間');
       lines.push('出生地點：' + val('iBirthPlace')); if (!val('iBirthPlace')) miss.push('出生地點');
+    }
+    if (n.year) {
+      lines.push('性別：' + radio('gender')); if (!radio('gender')) miss.push('性別');
+      lines.push('買過命盤歌：' + radio('hasSong')); if (!radio('hasSong')) miss.push('有沒有買過命盤歌');
     }
     for (var p = 1; p <= n.rel; p++) {
       var pre = 'p' + p, who = '第 ' + p + ' 位';
@@ -505,6 +527,9 @@ html.is-desktop .confirm .qr { display: flex; }
     var box = PICK[p] && document.querySelector('input[name="item"][value="' + PICK[p] + '"]');
     if (box) box.checked = true;
   });
+
+  // slots.html?pick=year 直接選好流年諮詢
+  if (new URLSearchParams(location.search).get('pick') === 'year') service = 'year';
 
   if (data.updated) $('updated').textContent = '時段更新於 ' + data.updated;
   renderServices(); renderDays();
