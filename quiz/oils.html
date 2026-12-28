@@ -88,8 +88,8 @@ img { max-width: 100%; display: block; }
 // 選購按鈕用官網選購頁的 ?add=商品代碼，點了會把那一支放進清單
 // 選購：加進清單（merge=1，保留已經選的品項），再打開官網選購頁
 const buy = ids => `../shop.html?add=${ids.join(',')}&merge=1`;
-// 預約在官方 LINE 裡完成，送出關鍵字「預約人類圖陪伴」觸發自動回覆
-const BOOK = 'https://line.me/R/oaMessage/@864ihpsq/?' + encodeURIComponent('預約人類圖陪伴');
+// 預約在官方 LINE 裡完成，送出關鍵字「人類圖」觸發自動回覆
+const BOOK = 'https://line.me/R/oaMessage/@864ihpsq/?' + encodeURIComponent('人類圖');
 
 // ask：今天問自己一句話（萃取部位×人類圖中心框架的覺察問題，原本在測驗結果頁，2026-10-24 移到這裡）
 const CENTERS = {
@@ -267,8 +267,8 @@ function render() {
     </section>`;
   const tail = `
       <section class="book">
-        <p>想更深入了解自己人類圖的不同面向，歡迎預約人類圖陪伴，線上或實體都可以。</p>
-        <a class="btn ghost" href="${BOOK}">到官方 LINE 預約人類圖陪伴</a>
+        <p>想更深入了解自己人類圖的不同面向，歡迎預約精油側寫＋人類圖（1.5 小時），線上或實體都可以。</p>
+        <a class="btn ghost" href="${BOOK}">到官方 LINE 預約精油側寫＋人類圖</a>
       </section>
 
       <p class="foot"><a href="index.html" style="color:inherit">再做一次九大能量中心狀態掃描</a><br>© 鑰．本質 Key Essence</p>
