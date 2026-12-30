@@ -49,7 +49,7 @@ a,button{font:inherit}:focus-visible{outline:3px solid #C7AD7A;outline-offset:3p
 /* 提醒 */
 #tips{padding:20px 0 96px}#tips ol{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
 #tips img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% var(--y);border-radius:6px}
-#tips li span{display:block;margin-top:16px}#tips li b{display:block;font:900 24px/1.45 'Noto Serif TC',serif;color:#ddc89e}
+#tips li i{display:block;margin-top:16px;font-style:normal;font-size:13px;line-height:1.5;color:#b9bdcf}#tips li span{display:block;margin-top:16px}#tips li i+span{margin-top:4px}#tips li b{display:block;font:900 24px/1.45 'Noto Serif TC',serif;color:#ddc89e}
 
 /* 報告 */
 #rep{background:#F9F4EB;color:#3d3731;padding:92px 0}#rep h2{color:#1b2340}#rep .w{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
@@ -170,7 +170,7 @@ function build(d,end){
     try{await Promise.all(Array.from({length:8},run));const v=document.createElement('video');v.id='v';v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.poster=pic(d.poster,720);
       v.onerror=()=>{$('vb').innerHTML=gd};v.src=URL.createObjectURL(new Blob(got,{type:'video/mp4'}));bar(v);window.gotVideo&&gotVideo(new File(got,d.title+'.mp4',{type:'video/mp4'}));if(want&&!$('book').open)v.play().catch(()=>{})}
     catch(_){$('vb').innerHTML=gd;window.noVideo&&noVideo()}})();
-  $('tp').innerHTML=d.tips.map(t=>`<li><img src="${E(pic(t[0],700))}" data-id="${E(t[0])}" alt="" style="--y:${E(t[1])}"><span>${E(t[2])}</span><b>${E(t[3])}</b></li>`).join('');
+  $('tp').innerHTML=d.tips.map(t=>`<li><img src="${E(pic(t[0],700))}" data-id="${E(t[0])}" alt="" style="--y:${E(t[1])}">${t[4]?`<i>${E(t[4])}</i>`:''}<span>${E(t[2])}</span><b>${E(t[3])}</b></li>`).join('');
   $('cv').dataset.id=d.pages[0];$('cv').src=pic(d.pages[0],900);
   $('dv').href=file(d.video);$('dp').href=file(d.pdf);if(vid){$('dv').download=d.title+'.mp4';$('dp').download=d.name+'-2027流年報告.pdf'}
   saver(d,vid);
