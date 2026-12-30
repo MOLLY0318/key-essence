@@ -697,7 +697,7 @@ const SHOP_PRODUCTS = [
     "name": "聖羅勒精油 (Bio)",
     "latin": "Ocimum sanctum",
     "size": "5ml",
-    "price": 780,
+    "price": 880,
     "desc": "",
     "img": ""
   },
@@ -737,7 +737,7 @@ const SHOP_PRODUCTS = [
     "name": "埃及天竺葵",
     "latin": "Pelargonium x asperum CV Egypt",
     "size": "10ml",
-    "price": 980,
+    "price": 890,
     "desc": "",
     "img": ""
   },
@@ -1007,7 +1007,7 @@ const SHOP_PRODUCTS = [
     "name": "真正薰衣草純露",
     "latin": "Lavande",
     "size": "150ml",
-    "price": 1180,
+    "price": 1080,
     "desc": "清新柔和花香，常作芳香陪伴，支持肌膚保養，營造安定氛圍。",
     "img": ""
   },
@@ -1787,7 +1787,7 @@ const SHOP_PRODUCTS = [
     "name": "寶寶清新凝乳",
     "latin": "Respiratory Balm",
     "size": "40ml",
-    "price": 780,
+    "price": 890,
     "desc": "專為嬰幼兒纖弱的生理機能設計。透過清新的氣息與手感按摩，協助孩子在不適時期找回呼吸的節奏與舒適感。",
     "img": ""
   },
