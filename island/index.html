@@ -264,9 +264,7 @@ const ISLES=[
  {t:'生命靈數是什麼？',d:'跟人類圖有什麼不同。',u:S+'blog/numerology.html',a:'讀文章'}]},
 {id:'quiz',n:'掃描燈塔',ax:'q',d:'說不出哪裡累的時候，先讓燈塔照一圈。',k:'測驗 免費 累 能量中心 九大中心 不知道 哪裡累 掃描',items:[
  {t:'最近，哪裡最累？',p:'免費・約 3 分鐘',d:'9 個生活小情境，找出最近最需要照顧的能量中心，再找一支陪你的精油。不用登入。',u:S+'quiz/index.html',a:'開始掃描'}]},
-{id:'port',n:'陪伴港',ax:'p',d:'會談結束以後，想再走一段的人從這裡出發。做過精油側寫就可以加購。',k:'21天 調配油 加購 精油 長期 陪伴 報告書',items:[
- {t:'專屬調配油',p:'NT$2,200',d:'到桃園現場，依你抽到的精油，親手調一瓶 50ml。目前限女性。'},
- {t:'21 天深度陪伴',p:'NT$6,800',d:'先到桃園親手調一瓶 100ml 調配油（目前限女性），再加每週一次、共 3 次的線上引導會談。結束後送你專屬線上報告書。',u:S+'mind-room.html',a:'看完整說明'},
+{id:'port',n:'陪伴港',ax:'p',d:'會談以後的路，走過的人自己寫了下來。',k:'21天 精油 長期 陪伴 回饋 心得',items:[
  {t:'他們走過的 21 天',d:'個案用自己的文字留下的紀錄。',u:S+'mind-room.html#testimonial',a:'讀回饋'}]},
 {id:'shop',n:'香氣市集',ax:'s',d:'聞到喜歡的，就帶一支回家。普羅芳 PRANARÔM 一個系列一個小攤，拿不定主意就問我。',k:'購物 買 商店 選購 普羅芳 精油 純露 植物油 滾珠 擴香 香氛 送禮 禮物 寶寶 媽媽 保養 訂購',items:[
  {t:'單方精油',p:'97 項',d:'一瓶就是一種植物。已經有喜歡的味道，直接來這裡找。',u:SHOP+encodeURIComponent('有機單方精油'),a:'逛這個系列',c:'#b5713a'},
@@ -287,7 +285,7 @@ const LINKS=[
 {a:'hd',b:'rel',t:'看自己的時候，順便看懂身邊的人',p:'多一位＋NT$800',d:'約精油側寫＋人類圖，可以加看伴侶、父母或孩子，每位多 30 分鐘，最多兩位。',u:BOOK,l:'看可預約時段'},
 {a:'quiz',b:'hd',t:'燈塔照到的地方，觀星台有說明',p:'免費',d:'掃描完想多了解，可以接著讀九大中心。',u:S+'blog/human-design-nine-centers.html',l:'讀文章'},
 {a:'craft',b:'oil',t:'手在忙的時候，也聽聽自己',p:'含在課程裡',d:'每一堂手作課都有一段植物側寫，盲抽一支精油。',u:S+'craft-school.html',l:'看手作課程'},
-{a:'oil',b:'port',t:'把會談裡看見的，帶回日常',p:'會談後加購',d:'做過精油側寫，才有辦法調出屬於你的那一瓶。',u:S+'mind-room.html',l:'看完整說明'},
+{a:'oil',b:'port',t:'把會談裡看見的，帶回日常',p:'個案回饋',d:'會談以後，生活裡慢慢有了什麼不一樣。',u:S+'mind-room.html#testimonial',l:'讀回饋'},
 {a:'oil',b:'shop',t:'側寫時抽到的那三支，想帶回家',p:'依品項',d:'會談裡抽到的精油，可以到香氣市集找找看。',u:S+'shop.html',l:'打開選購頁'}];
 const byId=Object.fromEntries(ISLES.map(i=>[i.id,i]));
 
@@ -297,7 +295,7 @@ $('#logo1').src=$('#logo2').src=IMG.logo||'';
 const link=(u,a)=>u?`<a href="${u}" target="_blank" rel="noopener">${a} →</a>`:'';
 const itemHTML=(x,hit)=>`<div class="it${hit?' hit':''}"><h3>${x.t}${x.p?`<span>${x.p}</span>`:''}</h3><p>${x.d}</p>${link(x.u,x.a)}</div>`;
 const small=()=>innerWidth<=820;
-const SHORT={hd:'你天生怎麼運作，不是命運預言。',rel:'說不通的地方，是兩種設計在相遇。',oil:'三支精油，常比頭腦更早說真話。',craft:'做得完、帶得走的手心溫度。',sound:'不用說話、不用想通，躺著就好。',quiz:'說不出哪裡累，先讓燈塔照一圈。',port:'會談之後，想再走一段從這裡出發。',shop:'聞到喜歡的，就帶一支回家。'};
+const SHORT={hd:'你天生怎麼運作，不是命運預言。',rel:'說不通的地方，是兩種設計在相遇。',oil:'三支精油，常比頭腦更早說真話。',craft:'做得完、帶得走的手心溫度。',sound:'不用說話、不用想通，躺著就好。',quiz:'說不出哪裡累，先讓燈塔照一圈。',port:'會談以後的路，走過的人寫下來。',shop:'聞到喜歡的，就帶一支回家。'};
 const rowHTML=(t,p,d,a,open)=>`<div class="row"><button aria-expanded="${!!open}"><span>${t}${p?`<small>${p}</small>`:''}</span><i></i></button><div class="in2"${open?'':' hidden'}><p>${d}</p>${a}</div></div>`;
 const more=()=>{const b=$('#body');b.classList.toggle('more',b.scrollHeight-b.scrollTop-b.clientHeight>8)};
 $('#body').addEventListener('scroll',more,{passive:true});new ResizeObserver(more).observe($('#body'));

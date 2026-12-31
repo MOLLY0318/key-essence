@@ -515,7 +515,9 @@ html.is-desktop .confirm .qr { display: flex; }
 
   // 從其他頁面帶進來：slots.html?pick=oil,hd 會先勾好精油側寫＋人類圖
   // slots.html?pick=year 直接選好流年諮詢
-  if (new URLSearchParams(location.search).get('pick') === 'year') service = 'year';
+  var pk = new URLSearchParams(location.search).get('pick');
+  if (pk === 'year' || pk === 'rel') service = pk;
+  if (pk === 'sound') { var st = document.querySelector('input[name="mode"][value="studio"]'); if (st) { st.checked = true; mode = 'studio'; service = 'sound'; } }
 
   if (data.updated) $('updated').textContent = '時段更新於 ' + data.updated;
   renderServices(); renderDays();
